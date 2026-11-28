@@ -2,32 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Shared/auth_button.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
+import 'package:medlink/Features/Appointments/Domain/Entites/appointment.dart';
 
 class AppointmentCard extends StatelessWidget {
-  final String doctorName;
-  final String specialty;
-  final String date;
-  final String location;
-  final String imageUrl;
-  final String? notes;
+  final Appointment appointment;
 
   final VoidCallback? onViewDetails;
-  final VoidCallback? onCalendarTap;
-  final VoidCallback? onMoreTap;
   final VoidCallback? onDirectionsTap;
+
+  /// The three below are null once the appointment is no longer upcoming.
+  final VoidCallback? onAddToCalendar;
+  final VoidCallback? onEditNotes;
+  final VoidCallback? onCancel;
 
   const AppointmentCard({
     super.key,
-    required this.doctorName,
-    required this.specialty,
-    required this.date,
-    required this.location,
-    required this.imageUrl,
-    this.notes,
+    required this.appointment,
     this.onViewDetails,
-    this.onCalendarTap,
-    this.onMoreTap,
     this.onDirectionsTap,
+    this.onAddToCalendar,
+    this.onEditNotes,
+    this.onCancel,
   });
 
   static const primaryColor = Color(0xFF3182F6);
@@ -35,42 +30,58 @@ class AppointmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final notes = appointment.notes;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(26),
         border: Border.all(color: const Color(0xFFDCEAFF)),
+        boxShadow: [
+          BoxShadow(
+            color: primaryColor.withValues(alpha: 0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         spacing: 20.w,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Doctor information
-          _DoctorInfo(
-            name: doctorName,
-            specialty: specialty,
-            imageUrl: imageUrl,
-          ),
+          // Provider information
+          _DoctorInfo(name: appointment.title, status: appointment.status),
 
           // Appointment information
           _AppointmentInfo(
-            date: date,
-            location: location,
+            date: appointment.dateLabel,
+            location: appointment.address,
             onDirectionsTap: onDirectionsTap,
           ),
 
-          if (notes == null) ...[
-            _AppointmentNotes(
-              notes: 'Do not eat or drink anything other than water for 8 hours prior to blood draw.',
-            ),
-          ],
+          if (notes != null && notes.isNotEmpty)
+            _AppointmentNotes(notes: notes),
 
           // Actions
-          _AppointmentActions(
-            onViewDetails: onViewDetails,
-            onCalendarTap: onCalendarTap,
-            onMoreTap: onMoreTap,
+          Row(
+            spacing: 10.w,
+            children: [
+              Expanded(
+                child: AuthButton(
+                  onPressed: onViewDetails,
+                  text: 'View Details',
+                ),
+              ),
+              if (onAddToCalendar != null)
+                _ActionIcon(
+                  icon: Icons.event_available_outlined,
+                  tooltip: 'Add to calendar',
+                  onTap: onAddToCalendar!,
+                ),
+              if (onEditNotes != null && onCancel != null)
+                _MoreMenu(onEditNotes: onEditNotes!, onCancel: onCancel!),
+            ],
           ),
         ],
       ),
@@ -80,91 +91,102 @@ class AppointmentCard extends StatelessWidget {
 
 class _DoctorInfo extends StatelessWidget {
   final String name;
-  final String specialty;
-  final String imageUrl;
+  final AppointmentStatus status;
 
-  const _DoctorInfo({
-    required this.name,
-    required this.specialty,
-    required this.imageUrl,
-  });
+  const _DoctorInfo({required this.name, required this.status});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: Image.network(
-            imageUrl,
-            width: 48,
-            height: 48,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => const SizedBox(
-              width: 48,
-              height: 48,
-              child: Icon(Icons.person, size: 48),
-            ),
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: ColorsManager.softBlue,
+            borderRadius: BorderRadius.circular(18),
           ),
+          child: const Icon(Icons.person, color: AppointmentCard.primaryColor),
         ),
 
         const SizedBox(width: 14),
 
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: AppointmentCard.textColor,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                specialty,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: .w600,
-                  color: AppointmentCard.primaryColor,
-                ),
-              ),
-            ],
+          child: Text(
+            name,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: AppointmentCard.textColor,
+            ),
           ),
         ),
 
         const SizedBox(width: 8),
 
-        const _StatusBadge(),
+        AppointmentStatusBadge(status: status),
       ],
     );
   }
 }
 
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge();
+class AppointmentStatusBadge extends StatelessWidget {
+  final AppointmentStatus status;
+
+  const AppointmentStatusBadge({super.key, required this.status});
 
   @override
   Widget build(BuildContext context) {
+    final (label, icon, color) = switch (status) {
+      AppointmentStatus.pending => (
+        'Pending',
+        Icons.schedule,
+        const Color(0xFFB45309),
+      ),
+      AppointmentStatus.confirmed => (
+        'Confirmed',
+        Icons.check_circle_outline,
+        const Color(0xFF059669),
+      ),
+      AppointmentStatus.completed => (
+        'Completed',
+        Icons.task_alt,
+        AppointmentCard.primaryColor,
+      ),
+      AppointmentStatus.cancelled => (
+        'Cancelled',
+        Icons.cancel_outlined,
+        const Color(0xFFDC2626),
+      ),
+      AppointmentStatus.rejected => (
+        'Rejected',
+        Icons.block,
+        const Color(0xFFDC2626),
+      ),
+      AppointmentStatus.expired => (
+        'Expired',
+        Icons.timer_off_outlined,
+        ColorsManager.fadedText,
+      ),
+    };
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFECFDF5),
+        color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0xFF86EFAC)),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.check_circle_outline, size: 11, color: Color(0xFF059669)),
-          SizedBox(width: 6),
+          Icon(icon, size: 11, color: color),
+          const SizedBox(width: 6),
           Text(
-            'Confirmed',
+            label,
             style: TextStyle(
-              color: Color(0xFF059669),
+              color: color,
               fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
@@ -218,48 +240,50 @@ class _AppointmentInfo extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 12),
+          if (location.isNotEmpty) ...[
+            const SizedBox(height: 12),
 
-          Row(
-            children: [
-              const Icon(
-                Icons.location_on_outlined,
-                color: Color(0xFF8CA3BB),
-                size: 15,
-              ),
-              const SizedBox(width: 8),
+            Row(
+              children: [
+                const Icon(
+                  Icons.location_on_outlined,
+                  color: Color(0xFF8CA3BB),
+                  size: 15,
+                ),
+                const SizedBox(width: 8),
 
-              Expanded(
-                child: Text(
-                  location,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Color(0xFF66809F),
-                    fontSize: 13,
-                    fontWeight: .w500,
+                Expanded(
+                  child: Text(
+                    location,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF66809F),
+                      fontSize: 13,
+                      fontWeight: .w500,
+                    ),
                   ),
                 ),
-              ),
 
-              TextButton(
-                onPressed: onDirectionsTap,
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: const Text(
-                  'Directions',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: .w700,
-                    color: ColorsManager.primaryColor,
+                TextButton(
+                  onPressed: onDirectionsTap,
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: const Text(
+                    'Directions ↱',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: .w700,
+                      color: ColorsManager.primaryColor,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -306,56 +330,71 @@ class _AppointmentNotes extends StatelessWidget {
   }
 }
 
-class _AppointmentActions extends StatelessWidget {
-  final VoidCallback? onViewDetails;
-  final VoidCallback? onCalendarTap;
-  final VoidCallback? onMoreTap;
+class _ActionIcon extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
 
-  const _AppointmentActions({
-    this.onViewDetails,
-    this.onCalendarTap,
-    this.onMoreTap,
+  const _ActionIcon({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      spacing: 10.w,
-      children: [
-        Expanded(
-          child: AuthButton(onPressed: onViewDetails, text: 'View Details'),
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox(
+        width: 44.w,
+        height: 44.w,
+        child: OutlinedButton(
+          onPressed: onTap,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: const Color(0xFF66809F),
+            padding: EdgeInsets.zero,
+            side: const BorderSide(color: Color(0xFFDCEAFF)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+          ),
+          child: Icon(icon, size: 23),
         ),
-
-        _ActionIcon(icon: Icons.event_available_outlined, onTap: onCalendarTap),
-
-        _ActionIcon(icon: Icons.more_vert, onTap: onMoreTap),
-      ],
+      ),
     );
   }
 }
 
-class _ActionIcon extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback? onTap;
+class _MoreMenu extends StatelessWidget {
+  final VoidCallback onEditNotes;
+  final VoidCallback onCancel;
 
-  const _ActionIcon({required this.icon, this.onTap});
+  const _MoreMenu({required this.onEditNotes, required this.onCancel});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
       width: 44.w,
       height: 44.w,
-      child: OutlinedButton(
-        onPressed: onTap,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: const Color(0xFF66809F),
-          padding: EdgeInsets.zero,
-          side: const BorderSide(color: Color(0xFFDCEAFF)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: const Color(0xFFDCEAFF)),
+      ),
+      child: PopupMenuButton<VoidCallback>(
+        padding: EdgeInsets.zero,
+        color: Colors.white,
+        icon: const Icon(Icons.more_vert, color: Color(0xFF66809F)),
+        onSelected: (action) => action(),
+        itemBuilder: (context) => [
+          PopupMenuItem(value: onEditNotes, child: const Text('Edit notes')),
+          PopupMenuItem(
+            value: onCancel,
+            child: const Text(
+              'Cancel appointment',
+              style: TextStyle(color: Colors.red),
+            ),
           ),
-        ),
-        child: Icon(icon, size: 23),
+        ],
       ),
     );
   }
