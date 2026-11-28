@@ -68,5 +68,7 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>NSLocationWhenInUseUsageDescription</key>
+		<string>MedLink uses your location to find nearby healthcare providers.</string>
 	</dict>
 </plist>

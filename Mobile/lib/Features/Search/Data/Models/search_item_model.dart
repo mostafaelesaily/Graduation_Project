@@ -2,39 +2,46 @@ import '../../Domain/Entities/search_item_entity.dart';
 
 class SearchItemModel extends SearchItemEntity {
   const SearchItemModel({
-    required super.id,
+    super.id,
     required super.name,
     required super.specialty,
-    required super.rating,
-    required super.reviewsCount,
-    required super.distance,
-    required super.isVerified,
+    super.type,
+    super.category,
+    super.address,
+    super.phone,
+    super.rating,
+    super.reviewsCount,
+    super.distance,
+    super.isVerified,
     super.imageUrl,
+    super.workingHours,
+    super.googleMapsUrl,
+    super.source,
   });
 
   factory SearchItemModel.fromJson(Map<String, dynamic> json) {
     return SearchItemModel(
-      id: json['id'].toString(),
-      name: json['name'] ?? '',
-      specialty: json['specialty'] ?? '',
-      rating: (json['rating'] as num).toDouble(),
-      reviewsCount: json['reviewsCount'] ?? 0,
-      distance: (json['distance'] as num).toDouble(),
-      isVerified: json['isVerified'] ?? false,
-      imageUrl: json['imageUrl'],
-    );
-  }
+      id: json['id']?.toString(),
+      name: json['name']?.toString() ?? '',
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'specialty': specialty,
-      'rating': rating,
-      'reviewsCount': reviewsCount,
-      'distance': distance,
-      'isVerified': isVerified,
-      'imageUrl': imageUrl,
-    };
+      // Internal providers use specialty; external providers use category.
+      specialty:
+          json['specialty']?.toString() ?? json['category']?.toString() ?? '',
+
+      type: json['type']?.toString(),
+      category: json['category']?.toString(),
+      address: json['address']?.toString(),
+      phone: json['phone']?.toString(),
+
+      rating: (json['rating'] as num?)?.toDouble(),
+      reviewsCount: (json['reviewsCount'] as num?)?.toInt(),
+      distance: (json['distance'] as num?)?.toDouble(),
+      isVerified: json['isVerified'] as bool?,
+
+      imageUrl: json['imageUrl']?.toString(),
+      workingHours: json['workingHours']?.toString(),
+      googleMapsUrl: json['googleMapsUrl']?.toString(),
+      source: json['source']?.toString(),
+    );
   }
 }

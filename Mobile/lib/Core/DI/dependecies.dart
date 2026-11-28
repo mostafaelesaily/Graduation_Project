@@ -1,14 +1,21 @@
 import 'package:medlink/Core/Network/api_client.dart';
 import 'package:medlink/Core/Network/token_storage.dart';
+import 'package:medlink/Core/Services/location_service.dart';
 import 'package:medlink/Features/Auth/Data/datasources/auth_remote_data_source.dart';
 import 'package:medlink/Features/Auth/Data/repos/auth_repository_impl.dart';
 import 'package:medlink/Features/Auth/Domain/Repos/auth_repository.dart';
+import 'package:medlink/Features/Search/Data/DataSources/search_remote_data_source.dart';
+import 'package:medlink/Features/Search/Data/Repos/search_repository_impl.dart';
+import 'package:medlink/Features/Search/Domain/Repos/search_repository.dart';
 
 class Dependencies {
   late final TokenStorage tokenStorage;
   late final ApiClient apiClient;
   late final AuthRemoteDataSource authRemoteDataSource;
   late final AuthRepository authRepository;
+  late final LocationService locationService;
+  late final SearchRemoteDataSource searchRemoteDataSource;
+  late final SearchRepository searchRepository;
 
   Dependencies() {
     tokenStorage = TokenStorage();
@@ -23,6 +30,14 @@ class Dependencies {
     authRepository = AuthRepositoryImpl(
       remoteDataSource: authRemoteDataSource,
       tokenStorage: tokenStorage,
+    );
+
+    locationService = LocationService();
+
+    searchRemoteDataSource = SearchRemoteDataSource(client: apiClient);
+
+    searchRepository = SearchRepositoryImpl(
+      searchRemoteDataSource: searchRemoteDataSource,
     );
   }
 }

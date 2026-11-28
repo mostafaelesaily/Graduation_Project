@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/DI/dependecies.dart';
 import 'package:medlink/Core/Router/app_router.dart';
+import 'package:medlink/Core/Services/location_service.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
 import 'package:medlink/Features/Auth/Domain/Repos/auth_repository.dart';
@@ -10,6 +11,8 @@ import 'package:medlink/Features/Auth/Presentation/Login/Cubit/login_cubit.dart'
 import 'package:medlink/Features/Auth/Presentation/Provider%20Signup/Cubit/provider_signup_cubit.dart';
 import 'package:medlink/Features/Auth/Presentation/Signup/Cubit/signup_cubit.dart';
 import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
+import 'package:medlink/Features/Search/Domain/Repos/search_repository.dart';
+import 'package:medlink/Features/Search/Presentation/Cubit/search_cubit.dart';
 
 void main() {
   final dependencies = Dependencies();
@@ -26,8 +29,18 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenUtilInit(
       designSize: const Size(390, 844),
-      child: RepositoryProvider<AuthRepository>.value(
-        value: dependencies.authRepository,
+      child: MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<AuthRepository>.value(
+            value: dependencies.authRepository,
+          ),
+          RepositoryProvider<LocationService>.value(
+            value: dependencies.locationService,
+          ),
+          RepositoryProvider<SearchRepository>.value(
+            value: dependencies.searchRepository,
+          ),
+        ],
         child: MultiBlocProvider(
           providers: [
             BlocProvider(
@@ -43,21 +56,21 @@ class MainApp extends StatelessWidget {
                 authRepository: context.read<AuthRepository>(),
               ),
             ),
-            BlocProvider(create: (context) => HomeCubit()),
+            BlocProvider(
+              create: (context) => HomeCubit(context.read<LocationService>()),
+            ),
             BlocProvider(create: (context) => AppointmentsCubit()),
+            BlocProvider(
+              create: (context) => SearchCubit(
+                searchRepository: context.read<SearchRepository>(),
+              ),
+            ),
           ],
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
             routerConfig: AppRouter.router,
             theme: ThemeData(
               scaffoldBackgroundColor: ColorsManager.primaryBackgroundColor,
-              textSelectionTheme: TextSelectionThemeData(
-                cursorColor: ColorsManager.primaryColor,
-                selectionColor: ColorsManager.primaryColor.withValues(
-                  alpha: 0.25,
-                ),
-                selectionHandleColor: ColorsManager.primaryColor,
-              ),
               fontFamily: 'LiberationSans',
             ),
           ),
