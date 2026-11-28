@@ -4,12 +4,18 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:medlink/Core/Style/colors_manager.dart';
+
+import 'package:medlink/Features/Appointments/Domain/Entites/appointment.dart';
+import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
+import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_state.dart';
 import 'package:medlink/Features/Appointments/Presentation/View/appointments_screen.dart';
+
 import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 import 'package:medlink/Features/Home/Presentation/Cubit/home_state.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_bottom_nav.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_header.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_tab.dart';
+
 import 'package:medlink/Features/Search/Presentation/View/search_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -22,11 +28,27 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const _appointmentsIndex = 2;
+
   int _currentIndex = 0;
 
-  // Prevent repeated location requests while the search
-  // operation is already running.
+  // Prevent repeated location requests while searching.
   bool _searchRequested = false;
+
+  void _openTab(int index) {
+    if (index == _appointmentsIndex) {
+      context.read<AppointmentsCubit>().load();
+    }
+
+    setState(() {
+      _currentIndex = index;
+    });
+
+    if (index == 0) {
+      _searchRequested = false;
+      context.read<HomeCubit>().changeHomeStatus(status: HomeStatus.home);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,21 +84,19 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: HomeBottomNav(
-        currentIndex: _currentIndex,
-        appointmentsBadge: 2,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
 
-          if (index == 0) {
-            _searchRequested = false;
-
-            context.read<HomeCubit>().changeHomeStatus(status: HomeStatus.home);
-          }
-        },
-      ),
+      bottomNavigationBar:
+          BlocSelector<AppointmentsCubit, AppointmentsState, int>(
+            selector: (state) =>
+                state.byFilter(AppointmentFilter.upcoming).length,
+            builder: (context, upcomingCount) {
+              return HomeBottomNav(
+                currentIndex: _currentIndex,
+                appointmentsBadge: upcomingCount,
+                onTap: _openTab,
+              );
+            },
+          ),
     );
   }
 
@@ -92,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _searchRequested = false;
         }
 
-        // Get the user's location when a search is requested.
+        // Request location when a search is requested.
         if ((state.status == HomeStatus.search ||
                 state.status == HomeStatus.aiSearch) &&
             !_searchRequested) {
@@ -121,7 +141,16 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, state) {
         // Normal Home screen.
         if (state.status == HomeStatus.home) {
-          return HomeTab(userName: widget.userName);
+          return HomeTab(
+            userName: widget.userName,
+            onViewAllAppointments: () {
+              context.read<AppointmentsCubit>().changeFilter(
+                AppointmentFilter.upcoming,
+              );
+
+              _openTab(_appointmentsIndex);
+            },
+          );
         }
 
         // Search screen.
@@ -129,7 +158,6 @@ class _HomeScreenState extends State<HomeScreen> {
             state.status == HomeStatus.aiSearch) {
           final location = state.location;
 
-          // Wait until location is available.
           if (location == null) {
             return const Center(child: CircularProgressIndicator());
           }

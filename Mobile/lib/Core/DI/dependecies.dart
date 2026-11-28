@@ -1,9 +1,15 @@
 import 'package:medlink/Core/Network/api_client.dart';
 import 'package:medlink/Core/Network/token_storage.dart';
+import 'package:medlink/Features/Appointments/Data/datasources/appointments_remote_data_source.dart';
+import 'package:medlink/Features/Appointments/Data/repos/appointments_repository_impl.dart';
+import 'package:medlink/Features/Appointments/Domain/Repos/appointments_repository.dart';
 import 'package:medlink/Core/Services/location_service.dart';
 import 'package:medlink/Features/Auth/Data/datasources/auth_remote_data_source.dart';
 import 'package:medlink/Features/Auth/Data/repos/auth_repository_impl.dart';
 import 'package:medlink/Features/Auth/Domain/Repos/auth_repository.dart';
+import 'package:medlink/Features/ProviderProfile/Data/datasources/provider_remote_data_source.dart';
+import 'package:medlink/Features/ProviderProfile/Data/repos/provider_repository_impl.dart';
+import 'package:medlink/Features/ProviderProfile/Domain/Repos/provider_repository.dart';
 import 'package:medlink/Features/Search/Data/DataSources/search_remote_data_source.dart';
 import 'package:medlink/Features/Search/Data/Repos/search_repository_impl.dart';
 import 'package:medlink/Features/Search/Domain/Repos/search_repository.dart';
@@ -13,6 +19,8 @@ class Dependencies {
   late final ApiClient apiClient;
   late final AuthRemoteDataSource authRemoteDataSource;
   late final AuthRepository authRepository;
+  late final ProviderRepository providerRepository;
+  late final AppointmentsRepository appointmentsRepository;
   late final LocationService locationService;
   late final SearchRemoteDataSource searchRemoteDataSource;
   late final SearchRepository searchRepository;
@@ -30,6 +38,14 @@ class Dependencies {
     authRepository = AuthRepositoryImpl(
       remoteDataSource: authRemoteDataSource,
       tokenStorage: tokenStorage,
+    );
+
+    providerRepository = ProviderRepositoryImpl(
+      remoteDataSource: ProviderRemoteDataSource(client: apiClient),
+    );
+
+    appointmentsRepository = AppointmentsRepositoryImpl(
+      remoteDataSource: AppointmentsRemoteDataSource(client: apiClient),
     );
 
     locationService = LocationService();

@@ -5,8 +5,9 @@ import 'package:medlink/Core/DI/dependecies.dart';
 import 'package:medlink/Core/Router/app_router.dart';
 import 'package:medlink/Core/Services/location_service.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
-import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
+import 'package:medlink/Features/Appointments/Domain/Repos/appointments_repository.dart';
 import 'package:medlink/Features/Auth/Domain/Repos/auth_repository.dart';
+import 'package:medlink/Features/ProviderProfile/Domain/Repos/provider_repository.dart';
 import 'package:medlink/Features/Auth/Presentation/Login/Cubit/login_cubit.dart';
 import 'package:medlink/Features/Auth/Presentation/Provider%20Signup/Cubit/provider_signup_cubit.dart';
 import 'package:medlink/Features/Auth/Presentation/Signup/Cubit/signup_cubit.dart';
@@ -34,6 +35,15 @@ class MainApp extends StatelessWidget {
           RepositoryProvider<AuthRepository>.value(
             value: dependencies.authRepository,
           ),
+          RepositoryProvider<ProviderRepository>.value(
+            value: dependencies.providerRepository,
+          ),
+          RepositoryProvider<AppointmentsRepository>.value(
+            value: dependencies.appointmentsRepository,
+          ),
+          RepositoryProvider<AuthRepository>.value(
+            value: dependencies.authRepository,
+          ),
           RepositoryProvider<LocationService>.value(
             value: dependencies.locationService,
           ),
@@ -41,38 +51,37 @@ class MainApp extends StatelessWidget {
             value: dependencies.searchRepository,
           ),
         ],
-        child: MultiBlocProvider(
-          providers: [
-            BlocProvider(
-              create: (context) =>
-                  LoginCubit(authRepository: context.read<AuthRepository>()),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) =>
+                LoginCubit(authRepository: context.read<AuthRepository>()),
+          ),
+          BlocProvider(
+            create: (context) =>
+                SignupCubit(authRepository: context.read<AuthRepository>()),
+          ),
+          BlocProvider(
+            create: (context) => ProviderSignupCubit(
+              authRepository: context.read<AuthRepository>(),
             ),
-            BlocProvider(
-              create: (context) =>
-                  SignupCubit(authRepository: context.read<AuthRepository>()),
+          ),
+          BlocProvider(
+            create: (context) => HomeCubit(context.read<LocationService>()),
+          ),
+          BlocProvider(create: (context) => AppointmentsCubit()),
+          BlocProvider(
+            create: (context) => SearchCubit(
+              searchRepository: context.read<SearchRepository>(),
             ),
-            BlocProvider(
-              create: (context) => ProviderSignupCubit(
-                authRepository: context.read<AuthRepository>(),
-              ),
-            ),
-            BlocProvider(
-              create: (context) => HomeCubit(context.read<LocationService>()),
-            ),
-            BlocProvider(create: (context) => AppointmentsCubit()),
-            BlocProvider(
-              create: (context) => SearchCubit(
-                searchRepository: context.read<SearchRepository>(),
-              ),
-            ),
-          ],
-          child: MaterialApp.router(
-            debugShowCheckedModeBanner: false,
-            routerConfig: AppRouter.router,
-            theme: ThemeData(
-              scaffoldBackgroundColor: ColorsManager.primaryBackgroundColor,
-              fontFamily: 'LiberationSans',
-            ),
+          ),
+        ],
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          routerConfig: AppRouter.router,
+          theme: ThemeData(
+            scaffoldBackgroundColor: ColorsManager.primaryBackgroundColor,
+            fontFamily: 'LiberationSans',
           ),
         ),
       ),
