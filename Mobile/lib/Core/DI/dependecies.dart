@@ -1,9 +1,9 @@
 import 'package:medlink/Core/Network/api_client.dart';
 import 'package:medlink/Core/Network/token_storage.dart';
+import 'package:medlink/Core/Services/location_service.dart';
 import 'package:medlink/Features/Appointments/Data/datasources/appointments_remote_data_source.dart';
 import 'package:medlink/Features/Appointments/Data/repos/appointments_repository_impl.dart';
 import 'package:medlink/Features/Appointments/Domain/Repos/appointments_repository.dart';
-import 'package:medlink/Core/Services/location_service.dart';
 import 'package:medlink/Features/Auth/Data/datasources/auth_remote_data_source.dart';
 import 'package:medlink/Features/Auth/Data/repos/auth_repository_impl.dart';
 import 'package:medlink/Features/Auth/Domain/Repos/auth_repository.dart';
