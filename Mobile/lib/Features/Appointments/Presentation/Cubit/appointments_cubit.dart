@@ -1,9 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'package:medlink/Features/Appointments/Domain/Entites/appointment.dart';
 import 'package:medlink/Features/Appointments/Domain/Repos/appointments_repository.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_state.dart';
+
 import 'package:medlink/Features/ProviderProfile/Domain/Entites/provider_profile.dart';
 import 'package:medlink/Features/ProviderProfile/Domain/Repos/provider_repository.dart';
 
@@ -18,36 +20,44 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
 
   int _latestLoad = 0;
 
+  // Change the selected appointments filter.
   void changeFilter(AppointmentFilter filter) {
     emit(state.copyWith(filter: filter));
   }
 
+  // Fetch appointments and enrich them with provider details.
   Future<void> load() async {
     final loadId = ++_latestLoad;
 
-    // Keep showing the old list while refreshing it.
+    // Keep the old appointments visible while refreshing.
     if (state.appointments.isEmpty) {
       emit(state.copyWith(status: AppointmentsStatus.loading));
     }
 
     try {
       final appointments = await appointmentsRepository.getMyAppointments();
+
       final providers = await _loadProviders();
+
+      // Ignore outdated requests.
       if (isClosed || loadId != _latestLoad) return;
+
+      final enrichedAppointments = appointments.map((appointment) {
+        final provider = providers[appointment.providerId];
+
+        if (provider == null) return appointment;
+
+        return appointment.withProvider(
+          providerName: provider.serviceName,
+          address: provider.address,
+          phoneNumber: provider.phoneNumber,
+        );
+      }).toList();
 
       emit(
         state.copyWith(
           status: AppointmentsStatus.success,
-          appointments: appointments.map((appointment) {
-            final provider = providers[appointment.providerId];
-            if (provider == null) return appointment;
-
-            return appointment.withProvider(
-              providerName: provider.serviceName,
-              address: provider.address,
-              phoneNumber: provider.phoneNumber,
-            );
-          }).toList(),
+          appointments: enrichedAppointments,
         ),
       );
     } catch (_) {
@@ -57,15 +67,19 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
     }
   }
 
-  /// Returns null on success, otherwise the message to show.
-  Future<String?> cancel(String appointmentId) =>
-      _runAction(() => appointmentsRepository.cancel(appointmentId));
+  // Cancel an appointment.
+  Future<String?> cancel(String appointmentId) {
+    return _runAction(() => appointmentsRepository.cancel(appointmentId));
+  }
 
-  /// Returns null on success, otherwise the message to show.
-  Future<String?> updateNotes(String appointmentId, String notes) => _runAction(
-    () => appointmentsRepository.updateNotes(appointmentId, notes),
-  );
+  // Update appointment notes.
+  Future<String?> updateNotes(String appointmentId, String notes) {
+    return _runAction(
+      () => appointmentsRepository.updateNotes(appointmentId, notes),
+    );
+  }
 
+  // Execute an action and reload appointments after success.
   Future<String?> _runAction(Future<void> Function() action) async {
     try {
       await action();
@@ -73,11 +87,15 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
       return _getErrorMessage(e);
     }
 
-    if (!isClosed) await load();
+    if (!isClosed) {
+      await load();
+    }
+
     return null;
   }
 
-  /// A failure here only hides the provider details, not the appointments.
+  // Load providers separately so provider failures don't
+  // prevent appointments from being displayed.
   Future<Map<String, ProviderProfile>> _loadProviders() async {
     try {
       final providers = await providerRepository.getProviders(pageSize: 200);
@@ -88,23 +106,26 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
     }
   }
 
+  // Extract a readable backend error message.
   String _getErrorMessage(Object error) {
     final message = error.toString();
 
     try {
-      final data = jsonDecode(message.substring(message.indexOf('{')));
+      final jsonStart = message.indexOf('{');
 
-      return data['Message'].toString();
+      if (jsonStart == -1) {
+        return 'Something went wrong. Please try again.';
+      }
+
+      final data = jsonDecode(message.substring(jsonStart));
+
+      if (data is Map && data['Message'] != null) {
+        return data['Message'].toString();
+      }
+
+      return 'Something went wrong. Please try again.';
     } catch (_) {
       return 'Something went wrong. Please try again.';
     }
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_state.dart';
-
-class AppointmentsCubit extends Cubit<AppointmentsState> {
-  AppointmentsCubit() : super(const AppointmentsState());
-
-  void changeFilter(int chosenFilter) {
-    emit(state.copyWith(chosenFilter: chosenFilter));
   }
 }
