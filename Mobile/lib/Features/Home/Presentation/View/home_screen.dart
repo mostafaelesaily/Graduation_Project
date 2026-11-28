@@ -5,8 +5,15 @@ import 'package:medlink/Features/Appointments/Domain/Entites/appointment.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_state.dart';
 import 'package:medlink/Features/Appointments/Presentation/View/appointments_screen.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:medlink/Core/Style/colors_manager.dart';
+import 'package:medlink/Features/Appointments/Presentation/View/appointments_screen.dart';
+import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
+import 'package:medlink/Features/Home/Presentation/Cubit/home_state.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_bottom_nav.dart';
+import 'package:medlink/Features/Home/Presentation/View/widgets/home_header.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_tab.dart';
+import 'package:medlink/Features/Search/Presentation/View/search_tab.dart';
 
 class HomeScreen extends StatefulWidget {
   /// TODO: replace with the logged-in user's name once the profile endpoint
@@ -38,8 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: ColorsManager.primaryBackgroundColor,
       body: SafeArea(
         bottom: false,
-        child: IndexedStack(
-          index: _currentIndex,
+        child: Column(
           children: [
             HomeTab(
               userName: widget.userName,

@@ -10,6 +10,7 @@ import 'package:medlink/Features/ProviderProfile/Domain/Repos/provider_repositor
 import 'package:medlink/Features/Auth/Presentation/Login/Cubit/login_cubit.dart';
 import 'package:medlink/Features/Auth/Presentation/Provider%20Signup/Cubit/provider_signup_cubit.dart';
 import 'package:medlink/Features/Auth/Presentation/Signup/Cubit/signup_cubit.dart';
+import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 
 void main() {
   final dependencies = Dependencies();
@@ -53,6 +54,8 @@ class MainApp extends StatelessWidget {
                 authRepository: context.read<AuthRepository>(),
               ),
             ),
+            BlocProvider(create: (context) => HomeCubit()),
+            BlocProvider(create: (context) => AppointmentsCubit()),
           ],
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
