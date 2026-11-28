@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 
-namespace MedLink.Application.DTOs.Common.ProviderDTOs
+namespace MedLink.Application.DTOs.Common.ProviderDTOs.Availability
 {
     public class EditAvailabilityDto
     {

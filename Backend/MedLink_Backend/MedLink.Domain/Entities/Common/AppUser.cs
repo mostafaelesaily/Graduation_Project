@@ -10,6 +10,7 @@ namespace MedLink.Domain.Entities.Common.Identity
     public class AppUser : IdentityUser
     {
         public bool IsActive { get; set; } = true;
+        public string? PreferredLanguage { get; set; }
         public ICollection<RefreshTokens> RefreshTokens { get; set; }
         public ICollection<Notifications> Notifications { get; set; }
         public ICollection<Booking> Bookings { get; set; } = new List<Booking>();

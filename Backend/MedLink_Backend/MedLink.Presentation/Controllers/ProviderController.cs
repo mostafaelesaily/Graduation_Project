@@ -1,5 +1,5 @@
 using MedLink.Application.Constants;
-using MedLink.Application.DTOs.Common.ProviderDTOs;
+using MedLink.Application.DTOs.Common.ProviderDTOs.Availability;
 using MedLink.Application.Interfaces.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
