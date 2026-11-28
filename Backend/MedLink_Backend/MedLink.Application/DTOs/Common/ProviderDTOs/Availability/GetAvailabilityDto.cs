@@ -1,6 +1,6 @@
 using System;
 
-namespace MedLink.Application.DTOs.Common.ProviderDTOs
+namespace MedLink.Application.DTOs.Common.ProviderDTOs.Availability
 {
     public class GetAvailabilityDto
     {

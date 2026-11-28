@@ -16,6 +16,7 @@ namespace MedLink.Domain.Entities.Provider
         public string TaxNumber { get; set; }
         public Guid LicenseFileId { get; set; }
         public VerificationStatus verificationStatus { get; set; } = VerificationStatus.Pending;
+        public string? Bio { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public AppUser user { get; set; }
         public ICollection<ProviderLocations> ProviderLocations { get; set; } = new List<ProviderLocations>();

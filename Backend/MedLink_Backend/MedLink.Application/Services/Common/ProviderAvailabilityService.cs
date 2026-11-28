@@ -1,5 +1,5 @@
 using AutoMapper;
-using MedLink.Application.DTOs.Common.ProviderDTOs;
+using MedLink.Application.DTOs.Common.ProviderDTOs.Availability;
 using MedLink.Application.Exceptions;
 using MedLink.Application.Interfaces.Common;
 using MedLink.Application.Specifications.ProviderProfiles;

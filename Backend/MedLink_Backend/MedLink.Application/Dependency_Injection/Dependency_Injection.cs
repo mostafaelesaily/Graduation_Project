@@ -21,6 +21,8 @@ namespace MedLink.Application.Dependency_Injection
             services.AddScoped<IPatientBookingService, PatientBookingService>();
             services.AddScoped<IProviderBookingService, ProviderBookingService>();
             services.AddScoped<IProviderAvailabilityService, ProviderAvailabilityService>();
+            services.AddScoped<IPatientProfileService, PatientProfileService>();
+            services.AddScoped<IProviderProfileService, ProviderProfileService>();
             return services;
         }
     }

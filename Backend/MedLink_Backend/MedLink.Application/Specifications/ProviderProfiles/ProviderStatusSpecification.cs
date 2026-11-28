@@ -42,4 +42,20 @@ namespace MedLink.Application.Specifications.ProviderProfiles
         {
         }
     }
+
+    public class ProviderLocationsByProviderSpecification : BaseSpecification<ProviderLocations>
+    {
+        public ProviderLocationsByProviderSpecification(Guid providerProfileId)
+            : base(l => l.ProviderProfileId == providerProfileId)
+        {
+        }
+    }
+
+    public class ProviderServicesByProviderSpecification : BaseSpecification<ProviderService>
+    {
+        public ProviderServicesByProviderSpecification(Guid providerProfileId)
+            : base(s => s.ProviderProfileId == providerProfileId)
+        {
+        }
+    }
 }

@@ -1,4 +1,4 @@
-using MedLink.Application.DTOs.Common.ProviderDTOs;
+using MedLink.Application.DTOs.Common.ProviderDTOs.Availability;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
