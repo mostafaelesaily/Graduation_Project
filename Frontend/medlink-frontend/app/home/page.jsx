@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { clearSession } from '@/lib/session';
 
 /* ---------- Icons ---------- */
 
@@ -172,6 +174,7 @@ const searchCopy = {
 /* ---------- Page ---------- */
 
 export default function Home() {
+  const router = useRouter();
   const [period, setPeriod] = useState('morning');
   const [userName, setUserName] = useState('Mona');
   const [lang, setLang] = useState('en');
@@ -228,6 +231,11 @@ export default function Home() {
     document.getElementById('home-search')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
+  const handleLogout = () => {
+    clearSession();
+    router.replace('/login');
+  };
+
   return (
     <div id="home" className="min-h-screen bg-white font-sans text-slate-900">
       {/* ---------- Header ---------- */}
@@ -274,6 +282,13 @@ export default function Home() {
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-sm font-bold text-white ring-2 ring-blue-100">
               {userName.charAt(0).toUpperCase()}
             </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="shrink-0 cursor-pointer rounded-full border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+            >
+              Log out
+            </button>
           </div>
         </div>
       </header>

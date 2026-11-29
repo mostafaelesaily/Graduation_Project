@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import API from '@/api/axios';
 import { decodeToken, getRoles, getUserName } from '@/lib/auth';
+import { clearSession } from '@/lib/session';
 import { BookingStatus, bookingStatusLabel } from '@/lib/enums';
 
 const PAGE_SIZE = 5;
@@ -258,9 +259,7 @@ export default function ProviderDashboard() {
       await API.post('/Account/Logout');
     } catch {}
 
-    localStorage.removeItem('token');
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('userName');
+    clearSession();
 
     router.replace('/login');
   };
@@ -430,7 +429,7 @@ export default function ProviderDashboard() {
             <button
               type="button"
               onClick={logout}
-              className="rounded-full border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              className="cursor-pointer rounded-full border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
             >
               Log out
             </button>
