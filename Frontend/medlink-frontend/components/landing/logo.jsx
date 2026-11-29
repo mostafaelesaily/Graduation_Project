@@ -12,13 +12,13 @@ export default function Logo({ size = "md", href = "/landing" }) {
     <Link
       href={href}
       aria-label="MedLink – home"
-      className="inline-flex items-center gap-2 text-ink transition-opacity hover:opacity-80"
+      className="inline-flex items-center gap-2 text-slate-900 transition-opacity hover:opacity-80"
     >
       <LogoMark
         className={
           isSmall
-            ? "h-6 w-6 text-brand"
-            : "h-[30px] w-[30px] text-brand sm:h-8 sm:w-8"
+            ? "h-6 w-6 text-blue-600"
+            : "h-[30px] w-[30px] text-blue-600 sm:h-8 sm:w-8"
         }
       />
       <span

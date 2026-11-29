@@ -165,6 +165,15 @@ namespace MedLink.Application.Services.Common
                 var errors = string.Join(", ", result.Errors.Select(e => $"{e.Code}: {e.Description}"));
                 throw new  BadRequestException("User registration failed. Errors: " + errors);
             }
+
+            var roleResult = await userManager.AddToRoleAsync(user, Roles.User);
+            if (!roleResult.Succeeded)
+            {
+                var errors = string.Join(", ", roleResult.Errors.Select(e => e.Description));
+                logger.LogWarning("Failed to assign User role for email: {Email}. Errors: {Errors}", appUser.Email, errors);
+                throw new BadRequestException("Failed to assign user role. Errors: " + errors);
+            }
+
             var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
             var confirmationLink = $"{configuration["AppUrl"]}/api/Account/ConfirmMail?userId={user.Id}&token={Uri.EscapeDataString(token)}";
             try

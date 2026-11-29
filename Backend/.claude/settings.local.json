@@ -51,7 +51,13 @@
       "Bash(dotnet add:*)",
       "Bash(powershell -Command \"Get-Process -Id 30076,13652 -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,Path\")",
       "Bash(powershell -Command \"Stop-Process -Id 30076,13652 -Force -ErrorAction SilentlyContinue\")",
-      "mcp__Claude_in_Chrome__tabs_context_mcp"
+      "mcp__Claude_in_Chrome__tabs_context_mcp",
+      "Bash(ls *.sln)",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS\" -d MedLink_DB -E -Q \"SELECT u.Email, r.Name AS Role FROM [Shared].[AspNetUsers] u JOIN [Shared].[AspNetUserRoles] ur ON u.Id = ur.UserId JOIN [Shared].[AspNetRoles] r ON ur.RoleId = r.Id ORDER BY u.Email;\")",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS\" -d MedLink_DB -E -Q \"SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME LIKE ''AspNet%'';\")",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS\" -d MedLink_DB -E -Q \"SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME LIKE ''%User%'';\")",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS\" -d MedLink_DB -E -Q \"SELECT u.Email, STRING_AGG\\(r.Name, '', ''\\) AS Roles FROM [Shared].[AppUsers] u JOIN [Shared].[AspNetUserRoles] ur ON u.Id = ur.UserId JOIN [Shared].[AspNetRoles] r ON ur.RoleId = r.Id GROUP BY u.Email HAVING COUNT\\(*\\) > 1 ORDER BY u.Email;\")",
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS\" -d MedLink_DB -E -W -s \"|\" -Q \"SET NOCOUNT ON; SELECT u.Email + ''|'' + STRING_AGG\\(r.Name, '',''\\) FROM [Shared].[AppUsers] u JOIN [Shared].[AspNetUserRoles] ur ON u.Id = ur.UserId JOIN [Shared].[AspNetRoles] r ON ur.RoleId = r.Id GROUP BY u.Email HAVING COUNT\\(*\\) > 1 ORDER BY u.Email;\")"
     ]
   }
 }

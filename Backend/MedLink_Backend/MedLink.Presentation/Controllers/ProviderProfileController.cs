@@ -73,6 +73,14 @@ namespace MedLink.Presentation.Controllers
             return Ok(result);
         }
 
+        [HttpDelete("me/locations/{locationId:guid}")]
+        [Authorize(Roles = Roles.Provider)]
+        public async Task<IActionResult> DeleteLocation([FromRoute] Guid locationId)
+        {
+            await providerProfileService.DeleteLocationAsync(CurrentUserId, locationId);
+            return NoContent();
+        }
+
         [HttpGet("me/services")]
         [Authorize(Roles = Roles.Provider)]
         public async Task<IActionResult> GetMyServices()
@@ -95,6 +103,14 @@ namespace MedLink.Presentation.Controllers
         {
             var result = await providerProfileService.UpdateServiceAsync(CurrentUserId, serviceId, dto);
             return Ok(result);
+        }
+
+        [HttpDelete("me/services/{serviceId:guid}")]
+        [Authorize(Roles = Roles.Provider)]
+        public async Task<IActionResult> DeleteService([FromRoute] Guid serviceId)
+        {
+            await providerProfileService.DeleteServiceAsync(CurrentUserId, serviceId);
+            return NoContent();
         }
     }
 }

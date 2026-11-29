@@ -2,6 +2,7 @@
 
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import API from '@/api/axios';
 /* ---------- Icons ---------- */
 
@@ -70,7 +71,26 @@ function HospitalIcon({ className = 'h-6 w-6' }) {
 const RADIUS_METERS = 20000; 
 const PAGE_SIZE = 10;
 
-/* ---------- Provider card ---------- */
+function VerifiedBadge() {
+  return (
+    <span className="flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+      <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+      </svg>
+      Verified Partner
+    </span>
+  );
+}
+
+function SourceBadge() {
+  return (
+    <span className="flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+      Google Maps
+    </span>
+  );
+}
+
+/* ---------- Provider card (internal / MedLink partners) ---------- */
 
 function ProviderCard({ p }) {
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -85,6 +105,15 @@ function ProviderCard({ p }) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-base font-bold leading-tight text-slate-900">{p.serviceName}</p>
+          <div className="mt-1.5">
+            <VerifiedBadge />
+          </div>
+          <Link
+            href={`/provider/${p.providerId}`}
+            className="mt-1.5 inline-block text-xs font-semibold text-blue-600 hover:underline"
+          >
+            View full profile →
+          </Link>
         </div>
       </div>
 
@@ -124,6 +153,58 @@ function ProviderCard({ p }) {
   );
 }
 
+/* ---------- External provider card (Gemini / Google Maps) ---------- */
+
+function ExternalProviderCard({ p }) {
+  return (
+    <div className="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm transition hover:shadow-md">
+      <div className="flex gap-3">
+        <div className="flex h-24 w-32 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
+          <HospitalIcon className="h-10 w-10" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-bold leading-tight text-slate-900">{p.name}</p>
+          <div className="mt-1.5">
+            <SourceBadge />
+          </div>
+        </div>
+      </div>
+
+      <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
+        {(p.category || p.type) && (
+          <li className="flex items-center gap-2 text-slate-500">
+            {[p.category, p.type].filter(Boolean).join(' • ')}
+          </li>
+        )}
+        {p.address && (
+          <li className="flex items-center gap-2">
+            <PinIcon className="h-4 w-4 shrink-0 text-blue-600" />
+            {p.address}
+          </li>
+        )}
+        {p.phone && (
+          <li className="flex items-center gap-2">
+            <PhoneIcon className="h-4 w-4 shrink-0 text-blue-600" />
+            <a href={`tel:${p.phone}`} className="hover:underline">{p.phone}</a>
+          </li>
+        )}
+      </ul>
+
+      <div className="mt-3">
+        <a
+          href={p.googleMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center gap-2 rounded-full border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+        >
+          <PinIcon className="h-4 w-4 text-blue-600" />
+          Get Directions
+        </a>
+      </div>
+    </div>
+  );
+}
+
 /* ---------- Page content ---------- */
 
 function SearchContent() {
@@ -134,6 +215,7 @@ function SearchContent() {
   const [searchTerm, setSearchTerm] = useState(q);
   const [locIndex, setLocIndex] = useState(0);
   const [items, setItems] = useState([]);
+  const [externalItems, setExternalItems] = useState([]);
   const [page, setPage] = useState(1);
   const [hasNext, setHasNext] = useState(false);
   const [total, setTotal] = useState(0);
@@ -154,7 +236,6 @@ function SearchContent() {
 
   const fetchPage = useCallback(
     async (pageNumber, append) => {
-        console.log('FETCH PAGE STARTED');
       setLoading(true);
       setError('');
       try {
@@ -166,14 +247,12 @@ function SearchContent() {
           pageNumber,
           pageSize: PAGE_SIZE,
         });
-         console.log('SEARCH API RESPONSE:', data);
         const internal = data?.results?.medlinkProviders;
-        console.log('ALL RESULTS:', data.results);
-        console.log('MEDLINK PROVIDERS:', internal);
-        console.log('EXTERNAL PROVIDERS:', data.results.externalProviders);
+        const external = data?.results?.externalProviders;
         const newItems = internal?.items ?? [];
 
         setItems((prev) => (append ? [...prev, ...newItems] : newItems));
+        setExternalItems(external?.items ?? []);
         setPage(internal?.pageNumber ?? pageNumber);
         setHasNext(Boolean(internal?.hasNext));
         setTotal(internal?.totalCount ?? newItems.length);
@@ -183,7 +262,6 @@ function SearchContent() {
         } else {
           setError('Cannot reach the server. Check that the backend is running.');
         }
-        console.error('SEARCH API ERROR:', err.message, err.response?.status, err.response?.data);
       } finally {
         setLoading(false);
       }
@@ -273,10 +351,21 @@ function SearchContent() {
 
         {items.length > 0 && (
           <section className="mt-5">
-            <h2 className="text-center text-xl font-bold text-slate-900">MedLink Partners</h2>
+            <h2 className="text-center text-xl font-bold text-slate-900">Verified MedLink Partners</h2>
             <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {items.map((p) => (
                 <ProviderCard key={p.providerId} p={p} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {externalItems.length > 0 && (
+          <section className="mt-8">
+            <h2 className="text-center text-xl font-bold text-slate-900">Nearby Providers (via Google Maps)</h2>
+            <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {externalItems.map((p, i) => (
+                <ExternalProviderCard key={`${p.name}-${i}`} p={p} />
               ))}
             </div>
           </section>

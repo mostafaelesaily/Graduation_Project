@@ -2,7 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { clearSession } from '@/lib/session';
+import SiteFooter from '@/components/landing/site-footer';
 
 /* ---------- Icons ---------- */
 
@@ -279,9 +281,13 @@ export default function Home() {
               <BellIcon />
               <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white" />
             </button>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-sm font-bold text-white ring-2 ring-blue-100">
+            <Link
+              href="/patient/profile"
+              aria-label="My profile"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-sm font-bold text-white ring-2 ring-blue-100 transition hover:opacity-90"
+            >
               {userName.charAt(0).toUpperCase()}
-            </span>
+            </Link>
             <button
               type="button"
               onClick={handleLogout}
@@ -465,6 +471,8 @@ export default function Home() {
         <span id="records" className="block h-0 scroll-mt-24" />
         </div>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }
