@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:medlink/Features/ProviderProfile/Presentation/Cubit/provider_details_cubit.dart';
 import 'package:medlink/Features/Appointments/Domain/Repos/appointments_repository.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
 import 'package:medlink/Features/Auth/Data/models/register_request_model.dart';
@@ -67,7 +68,13 @@ class AppRouter {
         builder: (context, state) {
           final profile = state.extra as ProviderProfile;
 
-          return ProviderProfileScreen(profile: profile);
+          return BlocProvider(
+            create: (context) => ProviderDetailsCubit(
+              providerRepository: context.read<ProviderRepository>(),
+              providerId: profile.id,
+            )..load(),
+            child: ProviderProfileScreen(profile: profile),
+          );
         },
       ),
       GoRoute(

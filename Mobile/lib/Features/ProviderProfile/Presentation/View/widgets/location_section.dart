@@ -10,7 +10,19 @@ import 'package:url_launcher/url_launcher.dart';
 class LocationSection extends StatefulWidget {
   final String address;
 
-  const LocationSection({super.key, required this.address});
+  final String branchName;
+  final double? distanceInKm;
+
+  /// Shown under the address.
+  final Widget? footer;
+
+  const LocationSection({
+    super.key,
+    required this.address,
+    this.branchName = '',
+    this.distanceInKm,
+    this.footer,
+  });
 
   @override
   State<LocationSection> createState() => _LocationSectionState();
@@ -36,10 +48,36 @@ class _LocationSectionState extends State<LocationSection> {
         builder: (context, snapshot) {
           final point = snapshot.data;
 
+          final distance = widget.distanceInKm;
+
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (widget.branchName.isNotEmpty || distance != null) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.branchName,
+                        style: TextStyle(
+                          color: ColorsManager.fadedText,
+                          fontSize: 14.sp,
+                        ),
+                      ),
+                    ),
+                    if (distance != null)
+                      Chip(
+                        label: Text('${distance.toStringAsFixed(1)} km away'),
+                        backgroundColor: ColorsManager.softBlue,
+                        side: BorderSide.none,
+                      ),
+                  ],
+                ),
+                SizedBox(height: 8.h),
+              ],
               if (point != null) ...[_buildMap(point), SizedBox(height: 10.h)],
               _buildAddressRow(),
+              if (widget.footer != null) widget.footer!,
             ],
           );
         },
