@@ -9,5 +9,6 @@ abstract class AuthRepository {
     RegisterRequestModel model,
     PlatformFile file,
   );
+  Future<AuthTokens> googleLogin(String idToken);
   Future<void> logOut();
 }

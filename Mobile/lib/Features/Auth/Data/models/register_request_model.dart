@@ -29,9 +29,9 @@ class RegisterRequestModel extends RegisterRequest {
         'taxNumber': taxNumber,
         'nationalIdNumber': nationalIdNumber,
       },
-      'name': name,
+      'userName': name,
       'email': email,
-      'phone': phone,
+      'phoneNumber': phone,
       'password': password,
     };
   }

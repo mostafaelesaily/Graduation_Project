@@ -242,7 +242,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
             BlocConsumer<SignupCubit, SignupState>(
               listener: (context, state) {
-                if (state.status == SignupStatus.success) {}
+                if (state.status == SignupStatus.success) {
+                  context.goNamed('login');
+                }
 
                 if (state.status == SignupStatus.failure) {
                   showDialog(
@@ -264,25 +266,31 @@ class _SignUpScreenState extends State<SignUpScreen> {
               },
             ),
 
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                const Divider(color: Color(0xffddecfa)),
-                Container(
-                  color: ColorsManager.primaryBackgroundColor,
-                  padding: EdgeInsets.symmetric(horizontal: 12.w),
-                  child: Text(
-                    'OR',
-                    style: TextStyles.fadedText.copyWith(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 10.sp,
+            if (_selectedRole == AccountRole.patient) ...[
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  const Divider(color: Color(0xffddecfa)),
+                  Container(
+                    color: ColorsManager.primaryBackgroundColor,
+                    padding: EdgeInsets.symmetric(horizontal: 12.w),
+                    child: Text(
+                      'OR',
+                      style: TextStyles.fadedText.copyWith(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 10.sp,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
 
-            GoogleButton(onPressed: () {}),
+              GoogleButton(
+                onPressed: () {
+                  context.read<SignupCubit>().googleLogin();
+                },
+              ),
+            ],
 
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

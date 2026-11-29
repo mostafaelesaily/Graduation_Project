@@ -1,5 +1,6 @@
 import 'package:medlink/Core/Network/api_client.dart';
 import 'package:medlink/Core/Network/token_storage.dart';
+import 'package:medlink/Core/Services/google_auth_service.dart';
 import 'package:medlink/Core/Services/location_service.dart';
 import 'package:medlink/Features/Appointments/Data/datasources/appointments_remote_data_source.dart';
 import 'package:medlink/Features/Appointments/Data/repos/appointments_repository_impl.dart';
@@ -24,13 +25,14 @@ class Dependencies {
   late final LocationService locationService;
   late final SearchRemoteDataSource searchRemoteDataSource;
   late final SearchRepository searchRepository;
+  late final GoogleAuthService googleAuthService;
 
   Dependencies() {
     tokenStorage = TokenStorage();
 
     apiClient = ApiClient(
       tokenStorage: tokenStorage,
-      baseUrl: 'http://192.168.1.5:7048',
+      baseUrl: 'http://192.168.1.6:7048',
     );
 
     authRemoteDataSource = AuthRemoteDataSource(client: apiClient);
@@ -39,6 +41,8 @@ class Dependencies {
       remoteDataSource: authRemoteDataSource,
       tokenStorage: tokenStorage,
     );
+
+    googleAuthService = GoogleAuthService();
 
     providerRepository = ProviderRepositoryImpl(
       remoteDataSource: ProviderRemoteDataSource(client: apiClient),
