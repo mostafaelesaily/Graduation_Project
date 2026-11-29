@@ -16,9 +16,11 @@ namespace MedLink.Application.Interfaces.Common
         Task<IReadOnlyList<GetProviderLocationDto>> GetMyLocationsAsync(string userId);
         Task<GetProviderLocationDto> AddLocationAsync(string userId, AddProviderLocationDto dto);
         Task<GetProviderLocationDto> UpdateLocationAsync(string userId, Guid locationId, EditProviderLocationDto dto);
+        Task DeleteLocationAsync(string userId, Guid locationId);
 
         Task<IReadOnlyList<GetProviderServiceDto>> GetMyServicesAsync(string userId);
         Task<GetProviderServiceDto> AddServiceAsync(string userId, AddProviderServiceDto dto);
         Task<GetProviderServiceDto> UpdateServiceAsync(string userId, Guid serviceId, EditProviderServiceDto dto);
+        Task DeleteServiceAsync(string userId, Guid serviceId);
     }
 }

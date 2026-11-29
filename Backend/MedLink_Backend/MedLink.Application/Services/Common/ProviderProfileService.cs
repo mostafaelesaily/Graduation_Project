@@ -142,6 +142,17 @@ namespace MedLink.Application.Services.Common
             return mapper.Map<GetProviderLocationDto>(location);
         }
 
+        public async Task DeleteLocationAsync(string userId, Guid locationId)
+        {
+            var profile = await GetProviderProfileByUserIdAsync(userId);
+            var location = await unitOfWork.Repository<ProviderLocations>().GetByIdAsync(locationId);
+            if (location is null || location.ProviderProfileId != profile.Id)
+                throw new NotFoundException("Location not found.");
+
+            unitOfWork.Repository<ProviderLocations>().Delete(location);
+            await unitOfWork.SaveChangesAsync();
+        }
+
         public async Task<IReadOnlyList<GetProviderServiceDto>> GetMyServicesAsync(string userId)
         {
             var profile = await GetProviderProfileByUserIdAsync(userId);
@@ -180,6 +191,17 @@ namespace MedLink.Application.Services.Common
             await unitOfWork.SaveChangesAsync();
 
             return mapper.Map<GetProviderServiceDto>(service);
+        }
+
+        public async Task DeleteServiceAsync(string userId, Guid serviceId)
+        {
+            var profile = await GetProviderProfileByUserIdAsync(userId);
+            var service = await unitOfWork.Repository<ProviderService>().GetByIdAsync(serviceId);
+            if (service is null || service.ProviderProfileId != profile.Id)
+                throw new NotFoundException("Service not found.");
+
+            unitOfWork.Repository<ProviderService>().Delete(service);
+            await unitOfWork.SaveChangesAsync();
         }
 
         private async Task<ProviderProfile> GetProviderProfileByUserIdAsync(string userId)

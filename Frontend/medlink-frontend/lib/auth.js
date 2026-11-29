@@ -54,6 +54,7 @@ export function getUserName(input) {
 
 /** Where a user lands after signing in. Takes an array of role names. */
 export function getHomePath(roles = []) {
+  if (roles.includes('Admin')) return '/admin';
   if (roles.includes('Provider')) return '/provider/dashboard';
   return '/home';
 }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import API from '../../../api/axios';
 import { decodeJwt, getClaim, getRoles } from '@/lib/auth';
-import { getToken, getStoredUserName } from '@/lib/session';
+import { getToken, getStoredUserName, clearSession } from '@/lib/session';
 
 /* ---------- Configuration ---------- */
 
@@ -268,6 +268,11 @@ export default function ProviderRequestsPage() {
     [auth, router]
   );
 
+  const handleLogout = () => {
+    clearSession();
+    router.replace('/login');
+  };
+
   const providers = result?.data ?? [];
   const totalCount = result?.totalCount ?? 0;
   const totalPages = result?.totalPages ?? 0;
@@ -326,6 +331,13 @@ export default function ProviderRequestsPage() {
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#08294d] text-sm font-bold text-white">
               {(auth?.name || 'Admin').replace(/^dr\.?\s+/i, '').charAt(0).toUpperCase() || 'A'}
             </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="shrink-0 cursor-pointer rounded-full border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+            >
+              Log out
+            </button>
           </div>
         </div>
       </header>

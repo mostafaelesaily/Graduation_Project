@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { isAuthenticated } from '@/lib/session';
+import SiteFooter from '@/components/landing/site-footer';
 
 const services = [
   { icon: '🩺', title: 'Doctors', desc: 'Find specialists' },
@@ -186,19 +187,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-blue-50">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-6 text-xs text-slate-600 md:flex-row">
-          <Logo />
-          <nav className="flex gap-8">
-            {['About', 'Privacy', 'Terms', 'Contact'].map((l) => (
-              <a key={l} href="#" className="hover:text-blue-600">
-                {l}
-              </a>
-            ))}
-          </nav>
-          
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

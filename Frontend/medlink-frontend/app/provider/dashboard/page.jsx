@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import API from '@/api/axios';
 import { decodeToken, getRoles, getUserName } from '@/lib/auth';
 import { clearSession } from '@/lib/session';
 import { BookingStatus, bookingStatusLabel } from '@/lib/enums';
+import SiteFooter from '@/components/landing/site-footer';
 
 const PAGE_SIZE = 5;
 const TABS = ['Upcoming', 'Today', 'Past', 'Cancelled'];
@@ -417,14 +419,19 @@ export default function ProviderDashboard() {
           />
 
           <div className="flex items-center gap-3">
-            <div className="text-end leading-tight">
-              <p className="text-sm font-bold text-slate-900">{name}</p>
-              <p className="text-xs text-slate-500">Provider</p>
-            </div>
+            <Link
+              href="/provider/profile"
+              className="flex items-center gap-3 rounded-full px-1 py-1 transition hover:bg-slate-50"
+            >
+              <div className="text-end leading-tight">
+                <p className="text-sm font-bold text-slate-900">{name}</p>
+                <p className="text-xs text-slate-500">Provider</p>
+              </div>
 
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
-              {name.charAt(0).toUpperCase()}
-            </span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+                {name.charAt(0).toUpperCase()}
+              </span>
+            </Link>
 
             <button
               type="button"
@@ -743,6 +750,8 @@ export default function ProviderDashboard() {
           </div>
         </section>
       </main>
+
+      <SiteFooter />
 
       {/* Availability Modal */}
       {availabilityModal && (
