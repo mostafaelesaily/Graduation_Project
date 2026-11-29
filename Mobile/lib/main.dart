@@ -1,18 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
 import 'package:medlink/Core/DI/dependecies.dart';
 import 'package:medlink/Core/Router/app_router.dart';
+import 'package:medlink/Core/Services/google_auth_service.dart';
+import 'package:medlink/Core/Services/location_service.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
+
 import 'package:medlink/Features/Appointments/Domain/Repos/appointments_repository.dart';
+import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
+
 import 'package:medlink/Features/Auth/Domain/Repos/auth_repository.dart';
-import 'package:medlink/Features/ProviderProfile/Domain/Repos/provider_repository.dart';
 import 'package:medlink/Features/Auth/Presentation/Login/Cubit/login_cubit.dart';
-import 'package:medlink/Features/Auth/Presentation/Provider%20Signup/Cubit/provider_signup_cubit.dart';
+import 'package:medlink/Features/Auth/Presentation/Provider Signup/Cubit/provider_signup_cubit.dart';
 import 'package:medlink/Features/Auth/Presentation/Signup/Cubit/signup_cubit.dart';
+
 import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 
-void main() {
+import 'package:medlink/Features/ProviderProfile/Domain/Repos/provider_repository.dart';
+
+import 'package:medlink/Features/Search/Domain/Repos/search_repository.dart';
+import 'package:medlink/Features/Search/Presentation/Cubit/search_cubit.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await GoogleSignIn.instance.initialize(
+    serverClientId: 'http://944174502713-kkm5rbhv1n2orp3jlh6nlpm8l31udfj4.apps.googleusercontent.com/',
+  );
+
   final dependencies = Dependencies();
 
   runApp(MainApp(dependencies: dependencies));
@@ -38,37 +56,55 @@ class MainApp extends StatelessWidget {
           RepositoryProvider<AppointmentsRepository>.value(
             value: dependencies.appointmentsRepository,
           ),
+          RepositoryProvider<LocationService>.value(
+            value: dependencies.locationService,
+          ),
+          RepositoryProvider<SearchRepository>.value(
+            value: dependencies.searchRepository,
+          ),
+          RepositoryProvider<GoogleAuthService>.value(
+            value: dependencies.googleAuthService,
+          ),
         ],
         child: MultiBlocProvider(
           providers: [
             BlocProvider(
-              create: (context) =>
-                  LoginCubit(authRepository: context.read<AuthRepository>()),
+              create: (context) => LoginCubit(
+                authRepository: context.read<AuthRepository>(),
+                googleAuthService: context.read<GoogleAuthService>(),
+              ),
             ),
             BlocProvider(
-              create: (context) =>
-                  SignupCubit(authRepository: context.read<AuthRepository>()),
+              create: (context) => SignupCubit(
+                authRepository: context.read<AuthRepository>(),
+                googleAuthService: context.read<GoogleAuthService>(),
+              ),
             ),
             BlocProvider(
               create: (context) => ProviderSignupCubit(
                 authRepository: context.read<AuthRepository>(),
               ),
             ),
-            BlocProvider(create: (context) => HomeCubit()),
-            BlocProvider(create: (context) => AppointmentsCubit()),
+            BlocProvider(
+              create: (context) => HomeCubit(context.read<LocationService>()),
+            ),
+            BlocProvider(
+              create: (context) => AppointmentsCubit(
+                appointmentsRepository: context.read<AppointmentsRepository>(),
+                providerRepository: context.read<ProviderRepository>(),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => SearchCubit(
+                searchRepository: context.read<SearchRepository>(),
+              ),
+            ),
           ],
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
             routerConfig: AppRouter.router,
             theme: ThemeData(
               scaffoldBackgroundColor: ColorsManager.primaryBackgroundColor,
-              textSelectionTheme: TextSelectionThemeData(
-                cursorColor: ColorsManager.primaryColor,
-                selectionColor: ColorsManager.primaryColor.withValues(
-                  alpha: 0.25,
-                ),
-                selectionHandleColor: ColorsManager.primaryColor,
-              ),
               fontFamily: 'LiberationSans',
             ),
           ),

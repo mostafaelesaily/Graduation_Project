@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geolocator/geolocator.dart';
+
 import 'package:medlink/Core/Style/colors_manager.dart';
+
 import 'package:medlink/Features/Appointments/Domain/Entites/appointment.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_state.dart';
 import 'package:medlink/Features/Appointments/Presentation/View/appointments_screen.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:medlink/Core/Style/colors_manager.dart';
-import 'package:medlink/Features/Appointments/Presentation/View/appointments_screen.dart';
+
 import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 import 'package:medlink/Features/Home/Presentation/Cubit/home_state.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_bottom_nav.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_header.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_tab.dart';
+
 import 'package:medlink/Features/Search/Presentation/View/search_tab.dart';
 
 class HomeScreen extends StatefulWidget {
-  /// TODO: replace with the logged-in user's name once the profile endpoint
-  /// is wired in.
   final String userName;
 
   const HomeScreen({super.key, this.userName = 'Sarah'});
@@ -31,12 +32,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int _currentIndex = 0;
 
+  // Prevent repeated location requests while searching.
+  bool _searchRequested = false;
+
   void _openTab(int index) {
     if (index == _appointmentsIndex) {
       context.read<AppointmentsCubit>().load();
     }
 
-    setState(() => _currentIndex = index);
+    setState(() {
+      _currentIndex = index;
+    });
+
+    if (index == 0) {
+      _searchRequested = false;
+      context.read<HomeCubit>().changeHomeStatus(status: HomeStatus.home);
+    }
   }
 
   @override
@@ -47,22 +58,33 @@ class _HomeScreenState extends State<HomeScreen> {
         bottom: false,
         child: Column(
           children: [
-            HomeTab(
-              userName: widget.userName,
-              onViewAllAppointments: () {
-                context.read<AppointmentsCubit>().changeFilter(
-                  AppointmentFilter.upcoming,
-                );
-                _openTab(_appointmentsIndex);
-              },
+            Padding(
+              padding: const EdgeInsets.only(top: 8, left: 8, right: 8),
+              child: const HomeHeader(hasUnreadNotifications: true),
             ),
-            const _ComingSoonTab(title: 'Search'),
-            const AppointmentsScreen(),
-            const _ComingSoonTab(title: 'Records'),
-            const _ComingSoonTab(title: 'Profile'),
+
+            SizedBox(height: 20.h),
+
+            Expanded(
+              child: IndexedStack(
+                index: _currentIndex,
+                children: [
+                  _buildHomeContent(),
+
+                  const _ComingSoonTab(title: 'Search'),
+
+                  const AppointmentsScreen(),
+
+                  const _ComingSoonTab(title: 'Records'),
+
+                  const _ComingSoonTab(title: 'Profile'),
+                ],
+              ),
+            ),
           ],
         ),
       ),
+
       bottomNavigationBar:
           BlocSelector<AppointmentsCubit, AppointmentsState, int>(
             selector: (state) =>
@@ -75,6 +97,83 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             },
           ),
+    );
+  }
+
+  Widget _buildHomeContent() {
+    return BlocConsumer<HomeCubit, HomeState>(
+      listenWhen: (previous, current) {
+        return previous.status != current.status ||
+            previous.errorMessage != current.errorMessage;
+      },
+      listener: (context, state) async {
+        // Reset the guard when returning to Home.
+        if (state.status == HomeStatus.home) {
+          _searchRequested = false;
+        }
+
+        // Request location when a search is requested.
+        if ((state.status == HomeStatus.search ||
+                state.status == HomeStatus.aiSearch) &&
+            !_searchRequested) {
+          _searchRequested = true;
+
+          await context.read<HomeCubit>().search();
+        }
+
+        // Handle errors.
+        if (state.errorMessage != null) {
+          if (state.errorMessage ==
+              'Exception: Location services are disabled.') {
+            final shouldOpenSettings = await showLocationDialog(context);
+
+            if (!context.mounted) return;
+
+            if (shouldOpenSettings) {
+              await Geolocator.openLocationSettings();
+            }
+          } else {
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+          }
+        }
+      },
+      builder: (context, state) {
+        // Normal Home screen.
+        if (state.status == HomeStatus.home) {
+          return HomeTab(
+            userName: widget.userName,
+            onViewAllAppointments: () {
+              context.read<AppointmentsCubit>().changeFilter(
+                AppointmentFilter.upcoming,
+              );
+
+              _openTab(_appointmentsIndex);
+            },
+          );
+        }
+
+        // Search screen.
+        if (state.status == HomeStatus.search ||
+            state.status == HomeStatus.aiSearch) {
+          final location = state.location;
+
+          if (location == null) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          return SearchTab(
+            radiusInMeters: 10000,
+            pageNumber: 1,
+            pageSize: 10,
+            searchQuery: state.searchQuery,
+            longitude: location.longitude,
+            latitude: location.latitude,
+          );
+        }
+
+        return const Center(child: CircularProgressIndicator());
+      },
     );
   }
 }
@@ -93,4 +192,30 @@ class _ComingSoonTab extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<bool> showLocationDialog(BuildContext context) async {
+  final result = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => AlertDialog(
+      title: const Text('Location Required'),
+      content: const Text(
+        'Location services are disabled. '
+        'Please enable your location to find nearby healthcare providers.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Enable Location'),
+        ),
+      ],
+    ),
+  );
+
+  return result ?? false;
 }

@@ -88,6 +88,27 @@ class AuthRemoteDataSource {
     return response.body;
   }
 
+  Future<AuthTokensModel> googleLogin(String idToken) async {
+    final path = '/api/Account/GoogleSignIn';
+    final response = await client.post(
+      path,
+      body: {'idToken': idToken},
+      requiresAuth: false,
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Google Login failed: ${response.body}');
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Invalid login response format');
+    }
+
+    return AuthTokensModel.fromJson(decoded);
+  }
+
   Future<void> logout({required String refreshToken}) async {
     const path = '/api/Account/Logout';
 

@@ -186,7 +186,11 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ],
             ),
-            GoogleButton(onPressed: () {}),
+            GoogleButton(
+              onPressed: () {
+                context.read<LoginCubit>().googleLogin();
+              },
+            ),
 
             Row(
               mainAxisAlignment: .center,

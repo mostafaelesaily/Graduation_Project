@@ -1,13 +1,16 @@
 import 'dart:convert';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:medlink/Core/Services/google_auth_service.dart';
 import 'package:medlink/Features/Auth/Domain/Repos/auth_repository.dart';
 import 'package:medlink/Features/Auth/Presentation/Login/Cubit/login_state.dart';
 
 class LoginCubit extends Cubit<LoginState> {
   final AuthRepository authRepository;
+  final GoogleAuthService googleAuthService;
 
-  LoginCubit({required this.authRepository}) : super(const LoginState());
+  LoginCubit({required this.authRepository, required this.googleAuthService})
+    : super(const LoginState());
 
   Future<void> login({required String email, required String password}) async {
     if (state.status == LoginStatus.loading) return;
@@ -16,6 +19,25 @@ class LoginCubit extends Cubit<LoginState> {
 
     try {
       await authRepository.login(email: email, password: password);
+      emit(state.copyWith(status: LoginStatus.success, clearError: true));
+    } catch (e) {
+      emit(
+        state.copyWith(
+          status: LoginStatus.failure,
+          errorMessage: _getErrorMessage(e),
+        ),
+      );
+    }
+  }
+
+  Future<void> googleLogin() async {
+    if (state.status == LoginStatus.loading) return;
+
+    emit(state.copyWith(status: LoginStatus.loading, clearError: true));
+
+    try {
+      final idToken = await googleAuthService.signIn();
+      await authRepository.googleLogin(idToken);
       emit(state.copyWith(status: LoginStatus.success, clearError: true));
     } catch (e) {
       emit(

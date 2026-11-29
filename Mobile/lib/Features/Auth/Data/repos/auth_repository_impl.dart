@@ -46,6 +46,16 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<AuthTokens> googleLogin(String idToken) async {
+    final tokens = await remoteDataSource.googleLogin(idToken);
+    await tokenStorage.saveTokens(
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+    );
+    return tokens;
+  }
+
+  @override
   Future<void> logOut() async {
     try {
       final refreshToken = await tokenStorage.getRefreshToken();

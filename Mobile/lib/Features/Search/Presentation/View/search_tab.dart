@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 import 'package:medlink/Features/Home/Presentation/Cubit/home_state.dart';
-import 'package:medlink/Features/Search/Data/Models/search_item_model.dart';
+import 'package:medlink/Features/Search/Domain/Entities/search_item_entity.dart';
+import 'package:medlink/Features/Search/Presentation/Cubit/search_cubit.dart';
+import 'package:medlink/Features/Search/Presentation/Cubit/search_state.dart';
 
-class SearchTab extends StatelessWidget {
-  final List<SearchItemModel> results;
-  final Set<String> favoriteIds;
+class SearchTab extends StatefulWidget {
+  final double latitude;
+  final double longitude;
+  final int radiusInMeters;
+  final int pageNumber;
+  final int pageSize;
 
   final String searchQuery;
   final String selectedCategory;
@@ -16,48 +22,28 @@ class SearchTab extends StatelessWidget {
   final bool mapView;
 
   final ValueChanged<String>? onSearchChanged;
-  final ValueChanged<String>? onCategoryChanged;
   final ValueChanged<String>? onSortChanged;
   final ValueChanged<bool>? onVerifiedChanged;
   final ValueChanged<bool>? onViewChanged;
-  final ValueChanged<SearchItemModel>? onFavorite;
-  final ValueChanged<SearchItemModel>? onResultTap;
-  final ValueChanged<SearchItemModel>? onBook;
+  final ValueChanged<SearchItemEntity>? onResultTap;
+  final ValueChanged<SearchItemEntity>? onBook;
 
   const SearchTab({
     super.key,
-    this.results = const [
-      SearchItemModel(
-        id: '0',
-        name: 'name',
-        specialty: 'specialty',
-        rating: 2.0,
-        reviewsCount: 2,
-        distance: 1,
-        isVerified: true,
-      ),
-      SearchItemModel(
-        id: '1',
-        name: 'name',
-        specialty: 'specialty',
-        rating: 2.0,
-        reviewsCount: 2,
-        distance: 1,
-        isVerified: false,
-      ),
-    ],
-    this.favoriteIds = const {},
+    required this.latitude,
+    required this.longitude,
+    required this.radiusInMeters,
+    required this.pageNumber,
+    required this.pageSize,
     this.searchQuery = '',
     this.selectedCategory = 'Cardiology',
     this.selectedSort = 'Recommended',
     this.verifiedOnly = true,
     this.mapView = false,
     this.onSearchChanged,
-    this.onCategoryChanged,
     this.onSortChanged,
     this.onVerifiedChanged,
     this.onViewChanged,
-    this.onFavorite,
     this.onResultTap,
     this.onBook,
   });
@@ -69,45 +55,102 @@ class SearchTab extends StatelessWidget {
   static const Color lightBlue = Color(0xFFE8F2FF);
 
   @override
+  State<SearchTab> createState() => _SearchTabState();
+}
+
+class _SearchTabState extends State<SearchTab> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<SearchCubit>().search(
+      widget.searchQuery,
+      widget.latitude,
+      widget.longitude,
+      widget.radiusInMeters,
+      widget.pageNumber,
+      widget.pageSize,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: background,
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: EdgeInsets.only(bottom: 24.h),
-          children: [
-            _buildSearchBar(context),
-            SizedBox(height: 14.h),
-            _buildFilters(),
-            SizedBox(height: 20.h),
-            _buildResultsHeader(),
-            SizedBox(height: 14.h),
-            if (results.isEmpty)
-              _buildEmptyState()
-            else
-              ...results.map(
-                (item) => Padding(
-                  padding: EdgeInsets.only(bottom: 14.h),
-                  child: _ResultCard(
-                    item: item,
-                    isFavorite: favoriteIds.contains(item.id),
-                    onFavorite: () => onFavorite?.call(item),
-                    onTap: () => onResultTap?.call(item),
-                    onBook: () => onBook?.call(item),
+    return BlocBuilder<SearchCubit, SearchState>(
+      builder: (context, state) {
+        final items = state.items;
+
+        return Scaffold(
+          backgroundColor: SearchTab.background,
+          body: SafeArea(
+            bottom: false,
+            child: ListView(
+              padding: EdgeInsets.only(bottom: 24.h),
+              children: [
+                _buildSearchBar(context),
+                SizedBox(height: 14.h),
+                _buildFilters(),
+                SizedBox(height: 20.h),
+                _buildResultsHeader(items.length),
+                SizedBox(height: 14.h),
+
+                if (state.status == SearchStatus.loading)
+                  const Center(child: CircularProgressIndicator())
+                else if (state.status == SearchStatus.failed)
+                  Padding(
+                    padding: EdgeInsets.all(24.w),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.error_outline,
+                          color: Colors.red,
+                          size: 40,
+                        ),
+                        SizedBox(height: 10.h),
+                        Text(
+                          state.errorMessage ?? 'Something went wrong.',
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: 12.h),
+                        ElevatedButton(
+                          onPressed: () {
+                            context.read<SearchCubit>().search(
+                              widget.searchQuery,
+                              widget.latitude,
+                              widget.longitude,
+                              widget.radiusInMeters,
+                              widget.pageNumber,
+                              widget.pageSize,
+                            );
+                          },
+                          child: const Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  )
+                else if (items.isEmpty)
+                  _buildEmptyState()
+                else
+                  ...items.map(
+                    (item) => Padding(
+                      padding: EdgeInsets.only(bottom: 14.h),
+                      child: _ResultCard(
+                        item: item,
+                        onTap: () => widget.onResultTap?.call(item),
+                        onBook: () => widget.onBook?.call(item),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            SizedBox(height: 4.h),
-            _buildMapPreview(),
-          ],
-        ),
-      ),
+
+                SizedBox(height: 4.h),
+                _buildMapPreview(items.length),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
   // SEARCH BAR
-
   Widget _buildSearchBar(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
@@ -127,13 +170,19 @@ class SearchTab extends StatelessWidget {
         child: Row(
           children: [
             IconButton(
-              onPressed: () => context.read<HomeCubit>().changeHomeStatus(
-                status: HomeStatus.home,
+              onPressed: () {
+                context.read<HomeCubit>().changeHomeStatus(
+                  status: HomeStatus.home,
+                );
+              },
+              icon: Icon(
+                Icons.arrow_back,
+                color: SearchTab.secondary,
+                size: 23.sp,
               ),
-              icon: Icon(Icons.arrow_back, color: secondary, size: 23.sp),
               style: IconButton.styleFrom(
                 padding: EdgeInsets.zero,
-                visualDensity: .compact,
+                visualDensity: VisualDensity.compact,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 iconSize: 23.sp,
               ),
@@ -141,10 +190,10 @@ class SearchTab extends StatelessWidget {
             SizedBox(width: 8.w),
             Expanded(
               child: TextFormField(
-                key: ValueKey(searchQuery),
-                initialValue: searchQuery,
-                onChanged: onSearchChanged,
-                style: TextStyle(fontSize: 14.sp, color: dark),
+                key: ValueKey(widget.searchQuery),
+                initialValue: widget.searchQuery,
+                onChanged: widget.onSearchChanged,
+                style: TextStyle(fontSize: 14.sp, color: SearchTab.dark),
                 decoration: const InputDecoration(
                   border: InputBorder.none,
                   hintText: 'Search doctors, specialties...',
@@ -153,10 +202,14 @@ class SearchTab extends StatelessWidget {
                 ),
               ),
             ),
-            if (searchQuery.isNotEmpty)
+            if (widget.searchQuery.isNotEmpty)
               InkWell(
-                onTap: () => onSearchChanged?.call(''),
-                child: Icon(Icons.close, color: secondary, size: 19.sp),
+                onTap: () => widget.onSearchChanged?.call(''),
+                child: Icon(
+                  Icons.close,
+                  color: SearchTab.secondary,
+                  size: 19.sp,
+                ),
               ),
           ],
         ),
@@ -165,19 +218,18 @@ class SearchTab extends StatelessWidget {
   }
 
   // FILTERS
-
   Widget _buildFilters() {
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
       child: Row(
-        mainAxisAlignment: .start,
+        mainAxisAlignment: MainAxisAlignment.start,
         spacing: 10.w,
         children: [
           _filterChip(
             'Verified',
-            selected: verifiedOnly,
+            selected: widget.verifiedOnly,
             icon: Icons.verified_outlined,
-            onTap: () => onVerifiedChanged?.call(!verifiedOnly),
+            onTap: () => widget.onVerifiedChanged?.call(!widget.verifiedOnly),
           ),
           _filterChip('Specialty', icon: Icons.keyboard_arrow_down),
         ],
@@ -197,19 +249,23 @@ class SearchTab extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 9.h),
         decoration: BoxDecoration(
-          color: selected ? primary : Colors.white,
+          color: selected ? SearchTab.primary : Colors.white,
           borderRadius: BorderRadius.circular(25.r),
         ),
         child: Row(
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 14.sp, color: selected ? Colors.white : primary),
+              Icon(
+                icon,
+                size: 14.sp,
+                color: selected ? Colors.white : SearchTab.primary,
+              ),
               SizedBox(width: 4.w),
             ],
             Text(
               label,
               style: TextStyle(
-                color: selected ? Colors.white : dark,
+                color: selected ? Colors.white : SearchTab.dark,
                 fontSize: 13.sp,
               ),
             ),
@@ -224,36 +280,35 @@ class SearchTab extends StatelessWidget {
   }
 
   // RESULTS HEADER
-
-  Widget _buildResultsHeader() {
+  Widget _buildResultsHeader(int resultsCount) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 18.w),
       child: Row(
         children: [
           Text(
-            '${results.length} providers',
+            '$resultsCount providers',
             style: TextStyle(
-              color: dark,
+              color: SearchTab.dark,
               fontSize: 15.sp,
               fontWeight: FontWeight.bold,
             ),
           ),
           const Spacer(),
           PopupMenuButton<String>(
-            onSelected: onSortChanged,
-            initialValue: selectedSort,
+            onSelected: widget.onSortChanged,
+            initialValue: widget.selectedSort,
             padding: EdgeInsets.zero,
             child: Row(
               children: [
                 Text(
-                  'Sort: $selectedSort',
+                  'Sort: ${widget.selectedSort}',
                   style: TextStyle(
-                    color: primary,
+                    color: SearchTab.primary,
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                Icon(Icons.unfold_more, color: primary, size: 19.sp),
+                Icon(Icons.unfold_more, color: SearchTab.primary, size: 19.sp),
               ],
             ),
             itemBuilder: (_) => const [
@@ -268,18 +323,21 @@ class SearchTab extends StatelessWidget {
   }
 
   // EMPTY STATE
-
   Widget _buildEmptyState() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 25.w, vertical: 35.h),
       child: Column(
         children: [
-          Icon(Icons.search_off_rounded, size: 55.sp, color: secondary),
+          Icon(
+            Icons.search_off_rounded,
+            size: 55.sp,
+            color: SearchTab.secondary,
+          ),
           SizedBox(height: 12.h),
           Text(
             'No providers found',
             style: TextStyle(
-              color: dark,
+              color: SearchTab.dark,
               fontSize: 17.sp,
               fontWeight: FontWeight.bold,
             ),
@@ -288,7 +346,7 @@ class SearchTab extends StatelessWidget {
           Text(
             'Try changing your search or filters.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: secondary, fontSize: 13.sp),
+            style: TextStyle(color: SearchTab.secondary, fontSize: 13.sp),
           ),
         ],
       ),
@@ -296,8 +354,7 @@ class SearchTab extends StatelessWidget {
   }
 
   // MAP PREVIEW
-
-  Widget _buildMapPreview() {
+  Widget _buildMapPreview(int resultsCount) {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 16.w),
       padding: EdgeInsets.all(12.w),
@@ -309,20 +366,20 @@ class SearchTab extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.explore_outlined, color: primary),
+              Icon(Icons.explore_outlined, color: SearchTab.primary),
               SizedBox(width: 8.w),
               Text(
                 'Map View Preview',
                 style: TextStyle(
-                  color: dark,
+                  color: SearchTab.dark,
                   fontWeight: FontWeight.w600,
                   fontSize: 14.sp,
                 ),
               ),
               const Spacer(),
               Text(
-                '${results.length} Pins Loaded',
-                style: TextStyle(color: primary, fontSize: 13.sp),
+                '$resultsCount Pins Loaded',
+                style: TextStyle(color: SearchTab.primary, fontSize: 13.sp),
               ),
             ],
           ),
@@ -348,11 +405,11 @@ class SearchTab extends StatelessWidget {
                     vertical: 9.h,
                   ),
                   decoration: BoxDecoration(
-                    color: primary,
+                    color: SearchTab.primary,
                     borderRadius: BorderRadius.circular(25.r),
                   ),
                   child: Text(
-                    '${results.length} Providers',
+                    '$resultsCount Providers',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 14.sp,
@@ -367,33 +424,6 @@ class SearchTab extends StatelessWidget {
       ),
     );
   }
-
-  Widget _navItem(IconData icon, String label, {bool selected = false}) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, color: selected ? primary : secondary, size: 23.sp),
-        SizedBox(height: 3.h),
-        Text(
-          label,
-          style: TextStyle(
-            color: selected ? primary : secondary,
-            fontSize: 11.sp,
-          ),
-        ),
-        SizedBox(height: 3.h),
-        if (selected)
-          Container(
-            width: 5.w,
-            height: 5.w,
-            decoration: const BoxDecoration(
-              color: primary,
-              shape: BoxShape.circle,
-            ),
-          ),
-      ],
-    );
-  }
 }
 
 // =====================================================
@@ -401,17 +431,13 @@ class SearchTab extends StatelessWidget {
 // =====================================================
 
 class _ResultCard extends StatelessWidget {
-  final SearchItemModel item;
-  final bool isFavorite;
+  final SearchItemEntity item;
 
-  final VoidCallback onFavorite;
   final VoidCallback onTap;
   final VoidCallback onBook;
 
   const _ResultCard({
     required this.item,
-    required this.isFavorite,
-    required this.onFavorite,
     required this.onTap,
     required this.onBook,
   });
@@ -471,18 +497,10 @@ class _ResultCard extends StatelessWidget {
                   ],
                 ),
               ),
-              InkWell(
-                onTap: onFavorite,
-                child: Icon(
-                  isFavorite ? Icons.favorite : Icons.favorite_border,
-                  color: isFavorite ? Colors.red : secondary,
-                  size: 22.sp,
-                ),
-              ),
             ],
           ),
 
-          if (item.isVerified) ...[
+          if (item.isVerified != null && item.isVerified!) ...[
             SizedBox(height: 12.h),
             _tag(Icons.verified_outlined, 'Verified'),
           ],
@@ -525,13 +543,16 @@ class _ResultCard extends StatelessWidget {
   }
 
   Widget _buildRating() {
+    if (item.rating == null) {
+      return SizedBox();
+    }
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 4.w,
       children: [
         Icon(Icons.star, color: primary, size: 16.sp),
         Text(
-          item.rating.toStringAsFixed(1),
+          item.rating != null ? item.rating!.toStringAsFixed(1) : '',
           style: TextStyle(
             color: primary,
             fontWeight: FontWeight.w600,
@@ -545,7 +566,7 @@ class _ResultCard extends StatelessWidget {
         ),
         Text('•', style: TextStyle(color: secondary)),
         Text(
-          '${item.distance.toStringAsFixed(1)} mi',
+          '${item.distance != null ? item.distance!.toStringAsFixed(1) : ''} mi',
           style: TextStyle(color: secondary, fontSize: 11.5.sp),
         ),
       ],
