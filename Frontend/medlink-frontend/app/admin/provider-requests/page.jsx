@@ -8,7 +8,7 @@ import { getToken, getStoredUserName } from '@/lib/session';
 
 /* ---------- Configuration ---------- */
 
-const API_ORIGIN = 'https://localhost:44302';
+const API_ORIGIN = 'https://localhost:7048';
 const PAGE_SIZE = 5;
 const STATUS_TABS = ['Pending', 'Approved', 'Rejected'];
 const AVATAR_COLORS = [

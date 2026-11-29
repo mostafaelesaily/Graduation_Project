@@ -41,7 +41,16 @@
       "Read(//d//**)",
       "Bash(tasklist //FI \"IMAGENAME eq dotnet.exe\" //FI \"IMAGENAME eq MedLink.Presentation.exe\")",
       "Bash(tasklist //FI \"IMAGENAME eq MedLink.Presentation.exe\")",
-      "Bash(taskkill //PID 17148 //F)"
+      "Bash(taskkill //PID 17148 //F)",
+      "Bash(pkill -f \"dotnet.*MedLink.Presentation\")",
+      "Bash(curl -sk -D - -o /dev/null -H \"Origin: http://localhost:3000\" -X OPTIONS -H \"Access-Control-Request-Method: POST\" -H \"Access-Control-Request-Headers: content-type\" \"https://localhost:7048/api/Account/Login\")",
+      "Bash(curl -sk -D - -o /dev/null -H \"Origin: http://localhost:3000\" -H \"Content-Type: application/json\" -X POST -d '{\"\"email\"\":\"\"test@test.com\"\",\"\"password\"\":\"\"wrong\"\"}' \"https://localhost:7048/api/Account/Login\")",
+      "Bash(curl -sk \"https://localhost:7048/swagger/v1/swagger.json\")",
+      "Bash(curl -sk -D - -H \"Content-Type: application/json\" -X POST -d '{\"\"email\"\":\"\"test@test.com\"\",\"\"password\"\":\"\"wrong\"\"}' \"https://localhost:7048/api/Account/Login\")",
+      "Bash(dotnet list:*)",
+      "Bash(dotnet add:*)",
+      "Bash(powershell -Command \"Get-Process -Id 30076,13652 -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,Path\")",
+      "Bash(powershell -Command \"Stop-Process -Id 30076,13652 -Force -ErrorAction SilentlyContinue\")"
     ]
   }
 }

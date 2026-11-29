@@ -6,7 +6,7 @@ import axios from 'axios';
 // dotnet run (http): http://localhost:5031/api
 // dotnet run (https): https://localhost:7048/api
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'https://localhost:7048/api';
+  process.env.NEXT_PUBLIC_API_URL || 'https://localhost:44302/api';
 
 const API = axios.create({
   baseURL: API_BASE_URL,
@@ -35,5 +35,3 @@ API.interceptors.request.use((config) => {
 
   return config;
 });
-
-export default API;

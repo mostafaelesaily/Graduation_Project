@@ -123,8 +123,8 @@ export default function ProviderDashboard() {
 
     try {
       const [s, b, a] = await Promise.all([
-        API.get('/Booking/statistics'),
-        API.get('/Booking/my-provider', {
+        API.get('/Provider/bookings/statistics'),
+        API.get('/Provider/bookings/my', {
           params: { pageNum: 1, pageSize: 100 },
         }),
         API.get('/Provider/availability'),

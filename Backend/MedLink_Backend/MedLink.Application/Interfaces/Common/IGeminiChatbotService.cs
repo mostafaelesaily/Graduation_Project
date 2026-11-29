@@ -6,8 +6,8 @@ namespace MedLink.Application.Interfaces.Common
     {
         /// <summary>
         /// Sends the conversation history plus the new user turn (already built with
-        /// USER_ROLE / AREA / PATIENT_MEDICAL_HISTORY / VERIFIED_PROVIDERS / USER MESSAGE)
-        /// to Gemini, using the MedLink system prompt and knowledge files as the system instruction.
+        /// USER_ROLE / PATIENT_MEDICAL_HISTORY / USER MESSAGE) to Gemini, using the MedLink
+        /// system prompt and knowledge files as the system instruction.
         /// </summary>
         Task<ChatbotResponseDto> GenerateReplyAsync(
             IReadOnlyList<ChatTurnDto> conversationHistory,

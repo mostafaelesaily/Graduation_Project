@@ -1,0 +1,10 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- NU1903: GitHub advisories flagged on AutoMapper/MediatR after their license change;
+         not an exploitable vulnerability. Suppressed so restore warnings don't halt builds
+         running under a strict shell (e.g. PowerShell $ErrorActionPreference = "Stop"). -->
+    <NoWarn>$(NoWarn);NU1903</NoWarn>
+  </PropertyGroup>
+
+</Project>

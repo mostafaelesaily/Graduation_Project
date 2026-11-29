@@ -5,9 +5,9 @@ namespace MedLink.Application.Interfaces.Common
     public interface IChatbotService
     {
         /// <summary>
-        /// Sends a patient message to the MedLink AI health assistant, attaching the
-        /// patient's own medical history and (when a location is given) nearby verified
-        /// providers, and keeps a short-lived conversation memory (2 hours) in Redis.
+        /// Sends a patient message to the MedLink AI assistant, attaching the patient's own
+        /// medical history for context, and keeps a short-lived conversation memory (2 hours)
+        /// in Redis. The assistant never performs a provider search itself.
         /// </summary>
         Task<ChatbotResponseDto> SendMessageAsync(
             string patientId,

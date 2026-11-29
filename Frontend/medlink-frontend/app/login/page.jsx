@@ -1,10 +1,12 @@
 
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import API from '@/api/axios';
 import { decodeToken, getRoles, getUserName, getHomePath } from '@/lib/auth';
+import { renderGoogleButton } from '@/lib/googleAuth';
+import { isAuthenticated, sanitizeNextPath, setSession } from '@/lib/session';
 const translations = {
   en: {
     backHome: "Back Home",
@@ -124,28 +126,15 @@ export default function LoginPage() {
       });
 
       const accessToken = response.data?.accessToken || response.data?.token;
-      if (accessToken) {
-        localStorage.setItem('token', accessToken);
-      }
-      if (response.data?.refreshToken) {
-        localStorage.setItem('refreshToken', response.data.refreshToken);
-      }
-
-      // const loggedInName = response.data?.userName || response.data?.name;
-      // if (loggedInName) {
-      //   localStorage.setItem('userName', loggedInName);
-      // }
-
-      // setSuccessMessage(lang === 'ar' ? 'تم تسجيل الدخول بنجاح! جاري التحويل...' : 'Logged in successfully! Redirecting...');
-
-      // setTimeout(() => {
-      //   router.push('/home');
-      // }, 1500);
       const claims = decodeToken(accessToken);
       const loggedInName = response.data?.userName || response.data?.name || getUserName(claims);
-      if (loggedInName) {
-        localStorage.setItem('userName', loggedInName);
-      }
+
+      setSession({
+        accessToken,
+        refreshToken: response.data?.refreshToken,
+        userName: loggedInName,
+      });
+
       const destination = getHomePath(getRoles(claims));
 
       setSuccessMessage(lang === 'ar' ? 'تم تسجيل الدخول بنجاح! جاري التحويل...' : 'Logged in successfully! Redirecting...');
