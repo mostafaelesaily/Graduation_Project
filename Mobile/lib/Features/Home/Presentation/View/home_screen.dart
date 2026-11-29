@@ -5,13 +5,9 @@ import 'package:medlink/Features/Appointments/Domain/Entites/appointment.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_state.dart';
 import 'package:medlink/Features/Appointments/Presentation/View/appointments_screen.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:medlink/Core/Style/colors_manager.dart';
-import 'package:medlink/Features/Appointments/Presentation/View/appointments_screen.dart';
 import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 import 'package:medlink/Features/Home/Presentation/Cubit/home_state.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_bottom_nav.dart';
-import 'package:medlink/Features/Home/Presentation/View/widgets/home_header.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_tab.dart';
 import 'package:medlink/Features/Search/Presentation/View/search_tab.dart';
 
@@ -27,11 +23,16 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static const _homeIndex = 0;
+  static const _aiSearchIndex = 1;
   static const _appointmentsIndex = 2;
 
-  int _currentIndex = 0;
+  int _currentIndex = _homeIndex;
 
   void _openTab(int index) {
+    if (index == _homeIndex) {
+      context.read<HomeCubit>().changeHomeStatus(status: HomeStatus.home);
+    }
     if (index == _appointmentsIndex) {
       context.read<AppointmentsCubit>().load();
     }
@@ -45,18 +46,32 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: ColorsManager.primaryBackgroundColor,
       body: SafeArea(
         bottom: false,
-        child: Column(
+        child: IndexedStack(
+          index: _currentIndex,
           children: [
-            HomeTab(
-              userName: widget.userName,
-              onViewAllAppointments: () {
-                context.read<AppointmentsCubit>().changeFilter(
-                  AppointmentFilter.upcoming,
+            BlocConsumer<HomeCubit, HomeState>(
+              listener: (context, state) {
+                if (state.status == HomeStatus.aiSearch) {
+                  _openTab(_aiSearchIndex);
+                }
+              },
+              builder: (context, state) {
+                if (state.status == HomeStatus.search) {
+                  return SearchTab(searchQuery: state.searchQuery);
+                }
+
+                return HomeTab(
+                  userName: widget.userName,
+                  onViewAllAppointments: () {
+                    context.read<AppointmentsCubit>().changeFilter(
+                      AppointmentFilter.upcoming,
+                    );
+                    _openTab(_appointmentsIndex);
+                  },
                 );
-                _openTab(_appointmentsIndex);
               },
             ),
-            const _ComingSoonTab(title: 'Search'),
+            const _ComingSoonTab(title: 'AI Search'),
             const AppointmentsScreen(),
             const _ComingSoonTab(title: 'Records'),
             const _ComingSoonTab(title: 'Profile'),
