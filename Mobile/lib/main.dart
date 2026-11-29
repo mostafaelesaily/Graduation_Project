@@ -55,7 +55,6 @@ class MainApp extends StatelessWidget {
               ),
             ),
             BlocProvider(create: (context) => HomeCubit()),
-            BlocProvider(create: (context) => AppointmentsCubit()),
           ],
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
