@@ -1,6 +1,7 @@
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
 let scriptLoadingPromise = null;
+let initializedCallback = null;
 
 function loadGoogleScript() {
   if (typeof window === 'undefined') {
@@ -44,14 +45,23 @@ export async function renderGoogleButton(container, onToken, width) {
 
   await loadGoogleScript();
 
-  window.google.accounts.id.initialize({
-    client_id: GOOGLE_CLIENT_ID,
-    callback: (response) => {
-      if (response?.credential) {
-        onToken(response.credential);
-      }
-    },
-  });
+  // google.accounts.id.initialize() must only be called once per page load -
+  // calling it again just overwrites the previous callback and logs a warning.
+  // We keep a single initialize() call and swap the callback it delegates to,
+  // so repeated renders (e.g. React effects re-running) stay warning-free.
+  initializedCallback = onToken;
+
+  if (!window.google.accounts.id.__medlinkInitialized) {
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: (response) => {
+        if (response?.credential) {
+          initializedCallback?.(response.credential);
+        }
+      },
+    });
+    window.google.accounts.id.__medlinkInitialized = true;
+  }
 
   container.innerHTML = '';
   window.google.accounts.id.renderButton(container, {

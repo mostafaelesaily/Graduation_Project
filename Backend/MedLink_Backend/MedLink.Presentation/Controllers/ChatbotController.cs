@@ -9,7 +9,7 @@ namespace MedLink.Presentation.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    //[Authorize(Roles = Roles.User)]
+    [Authorize(Roles = Roles.User)]
     public class ChatbotController : ControllerBase
     {
         private readonly IChatbotService _chatbotService;
@@ -22,9 +22,10 @@ namespace MedLink.Presentation.Controllers
         private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
         /// <summary>
-        /// Sends a message to the MedLink AI health assistant. The assistant knows the
-        /// patient's own medical history and, when latitude/longitude are given, nearby
-        /// verified providers. Text only (no voice).
+        /// Sends a message to the MedLink AI assistant. The assistant only answers within
+        /// the MedLink system prompt's context (app help, or general health guidance using
+        /// the patient's own medical history) - it never performs a provider search itself.
+        /// Text only (no voice).
         /// </summary>
         [HttpPost("[action]")]
         public async Task<IActionResult> SendMessage([FromBody] ChatbotRequestDto request)
