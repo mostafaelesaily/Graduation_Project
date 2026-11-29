@@ -50,7 +50,8 @@
       "Bash(dotnet list:*)",
       "Bash(dotnet add:*)",
       "Bash(powershell -Command \"Get-Process -Id 30076,13652 -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,Path\")",
-      "Bash(powershell -Command \"Stop-Process -Id 30076,13652 -Force -ErrorAction SilentlyContinue\")"
+      "Bash(powershell -Command \"Stop-Process -Id 30076,13652 -Force -ErrorAction SilentlyContinue\")",
+      "mcp__Claude_in_Chrome__tabs_context_mcp"
     ]
   }
 }
