@@ -36,9 +36,7 @@ class Dependencies {
 
     apiClient = ApiClient(
       tokenStorage: tokenStorage,
-      // baseUrl: 'http://192.168.1.6:7048',
-      // baseUrl: 'http://192.168.1.6:5031',
-      baseUrl: 'http://192.168.1.8:5031',
+      baseUrl: 'http://192.168.1.6:7048',
     );
 
     authRemoteDataSource = AuthRemoteDataSource(client: apiClient);
