@@ -19,6 +19,8 @@ import 'package:medlink/Features/Auth/Presentation/Signup/Cubit/signup_cubit.dar
 
 import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 
+import 'package:medlink/Features/PatientProfile/Domain/Repos/patient_profile_repository.dart';
+
 import 'package:medlink/Features/ProviderProfile/Domain/Repos/provider_repository.dart';
 
 import 'package:medlink/Features/Search/Domain/Repos/search_repository.dart';
@@ -55,6 +57,9 @@ class MainApp extends StatelessWidget {
           ),
           RepositoryProvider<AppointmentsRepository>.value(
             value: dependencies.appointmentsRepository,
+          ),
+          RepositoryProvider<PatientProfileRepository>.value(
+            value: dependencies.patientProfileRepository,
           ),
           RepositoryProvider<LocationService>.value(
             value: dependencies.locationService,

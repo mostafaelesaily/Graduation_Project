@@ -4,6 +4,8 @@ import 'package:medlink/Features/ProviderProfile/Presentation/Cubit/provider_det
 import 'package:medlink/Features/Appointments/Domain/Repos/appointments_repository.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
 import 'package:medlink/Features/Auth/Data/models/register_request_model.dart';
+import 'package:medlink/Features/PatientProfile/Domain/Repos/patient_profile_repository.dart';
+import 'package:medlink/Features/PatientProfile/Presentation/Cubit/patient_profile_cubit.dart';
 import 'package:medlink/Features/Booking/Presentation/Cubit/booking_cubit.dart';
 import 'package:medlink/Features/Booking/Presentation/View/booking_screen.dart';
 import 'package:medlink/Features/Auth/Presentation/Admin%20Review/View/admin_review.dart';
@@ -52,11 +54,21 @@ class AppRouter {
       GoRoute(
         path: '/home',
         name: 'home',
-        builder: (context, state) => BlocProvider(
-          create: (context) => AppointmentsCubit(
-            appointmentsRepository: context.read<AppointmentsRepository>(),
-            providerRepository: context.read<ProviderRepository>(),
-          )..load(),
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (context) => AppointmentsCubit(
+                appointmentsRepository: context.read<AppointmentsRepository>(),
+                providerRepository: context.read<ProviderRepository>(),
+              )..load(),
+            ),
+            // Loaded when the Profile tab is opened.
+            BlocProvider(
+              create: (context) => PatientProfileCubit(
+                repository: context.read<PatientProfileRepository>(),
+              ),
+            ),
+          ],
           child: const HomeScreen(),
         ),
       ),
