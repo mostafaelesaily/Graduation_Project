@@ -9,7 +9,21 @@ import 'package:url_launcher/url_launcher.dart';
 class ProfileHeader extends StatelessWidget {
   final ProviderProfile profile;
 
-  const ProfileHeader({super.key, required this.profile});
+  /// Rating and verification chips, shown above the buttons.
+  final Widget? badges;
+
+  final String type;
+  final String branchName;
+  final bool isVerified;
+
+  const ProfileHeader({
+    super.key,
+    required this.profile,
+    this.badges,
+    this.type = '',
+    this.branchName = '',
+    this.isVerified = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,14 +35,28 @@ class ProfileHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 40.r,
-                backgroundColor: ColorsManager.softBlue,
-                child: Icon(
-                  Icons.local_hospital_outlined,
-                  color: ColorsManager.primaryColor,
-                  size: 36.sp,
-                ),
+              Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 40.r,
+                    backgroundColor: ColorsManager.softBlue,
+                    child: Icon(
+                      Icons.local_hospital_outlined,
+                      color: ColorsManager.primaryColor,
+                      size: 36.sp,
+                    ),
+                  ),
+                  if (isVerified)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Icon(
+                        Icons.verified,
+                        color: ColorsManager.primaryColor,
+                        size: 24.sp,
+                      ),
+                    ),
+                ],
               ),
               SizedBox(width: 14.w),
               Expanded(
@@ -43,18 +71,36 @@ class ProfileHeader extends StatelessWidget {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                    if (type.isNotEmpty)
+                      Text(
+                        type,
+                        style: TextStyle(
+                          color: ColorsManager.primaryColor,
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    if (branchName.isNotEmpty)
+                      Text(
+                        branchName,
+                        style: TextStyle(
+                          color: ColorsManager.fadedText,
+                          fontSize: 13.sp,
+                        ),
+                      ),
                   ],
                 ),
               ),
             ],
           ),
           SizedBox(height: 14.h),
+          if (badges != null) badges!,
           Row(
             children: [
               Expanded(
                 child: _ActionButton(
                   icon: Icons.phone_outlined,
-                  label: 'Call',
+                  label: 'Call Clinic',
                   onPressed: phone.isEmpty
                       ? null
                       : () => _call(context, phone),

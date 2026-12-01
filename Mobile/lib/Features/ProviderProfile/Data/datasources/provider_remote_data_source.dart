@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:medlink/Core/Network/api_client.dart';
+import 'package:medlink/Features/ProviderProfile/Data/models/provider_details_model.dart';
 import 'package:medlink/Features/ProviderProfile/Data/models/provider_profile_model.dart';
 
 class ProviderRemoteDataSource {
@@ -38,6 +39,19 @@ class ProviderRemoteDataSource {
     final items = decoded['results']['medlinkProviders']['items'] as List;
 
     return items.map((item) => ProviderProfileModel.fromJson(item)).toList();
+  }
+
+  Future<ProviderDetailsModel> getDetails(String providerId) async {
+    final response = await client.get(
+      '/api/ProviderProfile/$providerId',
+      requiresAuth: false,
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Loading the profile failed: ${response.body}');
+    }
+
+    return ProviderDetailsModel.fromJson(jsonDecode(response.body));
   }
 
   Future<bool> isSlotAvailable(String providerId, DateTime slot) async {
