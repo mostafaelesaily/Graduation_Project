@@ -109,6 +109,12 @@ class MainApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             routerConfig: AppRouter.router,
             theme: ThemeData(
+              progressIndicatorTheme: ProgressIndicatorThemeData(
+                color: ColorsManager.primaryColor,
+              ),
+              textSelectionTheme: TextSelectionThemeData(
+                cursorColor: ColorsManager.primaryColor,
+              ),
               scaffoldBackgroundColor: ColorsManager.primaryBackgroundColor,
               fontFamily: 'LiberationSans',
             ),

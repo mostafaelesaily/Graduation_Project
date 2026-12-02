@@ -12,6 +12,7 @@ import 'package:medlink/Features/Appointments/Presentation/View/appointments_scr
 
 import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 import 'package:medlink/Features/Home/Presentation/Cubit/home_state.dart';
+import 'package:medlink/Features/AiChatBot/Presentation/ChatBotBottomSheet.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_bottom_nav.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_header.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_tab.dart';
@@ -62,6 +63,20 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ColorsManager.primaryBackgroundColor,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          showModalBottomSheet(
+            context: context,
+            isScrollControlled: true,
+            useSafeArea: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) => const ChatBotBottomSheet(),
+          );
+        },
+        elevation: 6,
+        backgroundColor: Colors.white,
+        child: Image.asset('assets/images/chatbot_icon.png', fit: .cover),
+      ),
       body: SafeArea(
         bottom: false,
         child: Column(

@@ -20,7 +20,7 @@ import 'package:medlink/Features/ProviderProfile/Presentation/View/provider_prof
 
 class AppRouter {
   static final GoRouter router = GoRouter(
-    initialLocation: '/onboarding',
+    initialLocation: '/home',
     routes: [
       GoRoute(
         path: '/onboarding',

@@ -22,18 +22,18 @@ class AppointmentsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 10.h),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            border: Border(bottom: BorderSide(color: ColorsManager.cardBorder)),
-          ),
-          child: const HomeHeader(title: 'Appointments'),
-        ),
+        // Container(
+        //   width: double.infinity,
+        //   padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 10.h),
+        //   decoration: const BoxDecoration(
+        //     color: Colors.white,
+        //     border: Border(bottom: BorderSide(color: ColorsManager.cardBorder)),
+        //   ),
+        //   child: const HomeHeader(title: 'Appointments'),
+        // ),
         Expanded(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+            padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 0),
             child: Column(
               spacing: 16.h,
               children: [_Title(), _Filters(), _Appointments()],
