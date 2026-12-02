@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { clearSession } from '@/lib/session';
+import API from '@/api/axios';
+import { clearSession, getSessionRoles, getToken } from '@/lib/session';
 import SiteFooter from '@/components/landing/site-footer';
 
 /* ---------- Icons ---------- */
@@ -122,6 +123,24 @@ function PinIcon({ className = 'h-6 w-6' }) {
   );
 }
 
+/* Right-pointing chevron used by the recommendation carousel arrows. */
+function ChevronIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
+}
+
 /* ---------- Data ---------- */
 
 const navLinks = [
@@ -140,11 +159,191 @@ const services = [
   { icon: PinIcon, title: 'Nearby', desc: 'Around your location' },
 ];
 
-const doctors = [
-  { name: 'Dr. Sara Ahmed', specialty: 'Dermatologist', rating: '4.9', reviews: 120, distance: '2.5 km', price: 800, initials: 'SA', gradient: 'from-rose-400 to-pink-600' },
-  { name: 'Dr. Omar Hassan', specialty: 'Pediatrician', rating: '4.8', reviews: 95, distance: '4.1 km', price: 600, initials: 'OH', gradient: 'from-sky-400 to-blue-600' },
-  { name: 'Dr. Nour Ali', specialty: 'Cardiologist', rating: '4.7', reviews: 80, distance: '5.3 km', price: 950, initials: 'NA', gradient: 'from-teal-400 to-emerald-600' },
+/* ---------- Recommendations (backed by POST /api/Recommendation/GetRecommendations) ---------- */
+
+/* Fallback location used for personalized provider recommendations. */
+const HOME_LOCATION = { lat: 30.0444, lng: 31.2357 };
+const RECOMMENDATION_RADIUS_METERS = 20000;
+const RECOMMENDATION_PAGE_SIZE = 6;
+
+const RECOMMENDATION_AVATAR_GRADIENTS = [
+  'from-rose-400 to-pink-600',
+  'from-sky-400 to-blue-600',
+  'from-teal-400 to-emerald-600',
+  'from-amber-400 to-orange-600',
+  'from-violet-400 to-purple-600',
 ];
+
+function getInitials(name) {
+  const cleaned = String(name || '')
+    .replace(/^dr\.?\s+/i, '')
+    .trim();
+  const parts = cleaned.split(/[\s._-]+/).filter(Boolean);
+  if (!parts.length) return 'P';
+  return `${parts[0][0] || ''}${parts[1]?.[0] || ''}`.toUpperCase();
+}
+
+function avatarGradient(name) {
+  const value = String(name || '');
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  }
+  return RECOMMENDATION_AVATAR_GRADIENTS[hash % RECOMMENDATION_AVATAR_GRADIENTS.length];
+}
+
+/**
+ * Maps the recommendation API response into display cards.
+ * Internal results come from the database (approved MedLink providers);
+ * external results come from the backend's external provider search.
+ */
+function buildRecommendedCards(data) {
+  const internal = data?.results?.medlinkProviders?.items ?? [];
+  const external = data?.results?.externalProviders?.items ?? [];
+  const cards = [];
+
+  internal.forEach((provider) => {
+    cards.push({
+      key: `medlink-${provider.providerId}`,
+      source: 'medlink',
+      providerId: provider.providerId,
+      name: provider.serviceName,
+      address: provider.address,
+      phoneNumber: provider.phoneNumber,
+      verified: true,
+      rating: null,
+      reviews: 0,
+      distance: null,
+      price: null,
+    });
+  });
+
+  external.forEach((provider) => {
+    cards.push({
+      key: `external-${provider.name}-${provider.address}`,
+      source: provider.source || 'external',
+      name: provider.name,
+      specialty: [provider.category, provider.type].filter(Boolean).join(' • '),
+      address: provider.address,
+      phoneNumber: provider.phone,
+      workingHours: provider.workingHours,
+      googleMapsUrl: provider.googleMapsUrl,
+      verified: false,
+      rating: null,
+      reviews: 0,
+      distance: null,
+      price: null,
+    });
+  });
+
+  return cards;
+}
+
+/* One recommendation card — shows only the fields the API really provides. */
+function RecommendedProviderCard({ rec }) {
+  const name = rec.name || 'Provider';
+  const hasRating = typeof rec.rating === 'number' && Number.isFinite(rec.rating) && rec.rating > 0;
+
+  /* Gemini results show a directions link built from the URL the API returns;
+     database (MedLink) results keep the normal booking action. */
+  const isGemini = String(rec.source || '').toLowerCase() === 'gemini';
+  const directionsUrl = isGemini ? rec.googleMapsUrl || null : null;
+
+  return (
+    <div className="h-full w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
+      <div className="flex items-center gap-3">
+        <span
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${avatarGradient(name)} text-sm font-bold text-white`}
+        >
+          {getInitials(name)}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold text-slate-900">{name}</p>
+          {rec.specialty ? <p className="truncate text-xs text-slate-500">{rec.specialty}</p> : null}
+        </div>
+        {rec.verified ? (
+          <span className="ms-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+            <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                clipRule="evenodd"
+              />
+            </svg>
+            Verified
+          </span>
+        ) : null}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+        {hasRating ? (
+          <>
+            <StarIcon className="h-3.5 w-3.5 text-amber-400" />
+            <span>
+              <span className="font-bold text-slate-800">{rec.rating.toFixed(1)}</span> ({rec.reviews ?? 0} reviews)
+            </span>
+            {rec.distance ? (
+              <>
+                <span className="text-slate-300">•</span>
+                <span>{rec.distance}</span>
+              </>
+            ) : null}
+          </>
+        ) : (
+          <>
+            {rec.address ? (
+              <span className="flex min-w-0 items-center gap-1.5">
+                <PinIcon className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+                <span className="truncate">{rec.address}</span>
+              </span>
+            ) : null}
+            {rec.phoneNumber ? (
+              <a
+                href={`tel:${rec.phoneNumber}`}
+                className="whitespace-nowrap font-semibold text-blue-600 hover:underline"
+              >
+                {rec.phoneNumber}
+              </a>
+            ) : null}
+          </>
+        )}
+      </div>
+
+      <div className="mt-4 flex items-center justify-between">
+        <span className="text-sm font-extrabold text-blue-600">
+          {typeof rec.price === 'number' ? `${rec.price} EGP` : ''}
+        </span>
+        {isGemini ? (
+          directionsUrl ? (
+            <a
+              href={directionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-blue-600 px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700"
+            >
+              Go to Direction
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="cursor-not-allowed rounded-full bg-blue-600 px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 opacity-60"
+            >
+              Go to Direction
+            </button>
+          )
+        ) : (
+          <button
+            type="button"
+            className="rounded-full bg-blue-600 px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700"
+          >
+            Book Now
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 const searchCopy = {
   en: {
@@ -184,6 +383,33 @@ export default function Home() {
   const [aiEnabled, setAiEnabled] = useState(false);
   const [submittedSearch, setSubmittedSearch] = useState(null);
 
+  /* "Recommended for you" — null while loading, array once resolved. */
+  const [recommended, setRecommended] = useState(null);
+  const [recommendedError, setRecommendedError] = useState('');
+
+  /* Horizontal recommendation carousel — track ref plus arrow enablement. */
+  const recTrackRef = useRef(null);
+  const [recCanPrev, setRecCanPrev] = useState(false);
+  const [recCanNext, setRecCanNext] = useState(false);
+
+  /* Keep the arrows' disabled state in sync with the track's scroll position. */
+  const syncRecArrows = useCallback(() => {
+    const track = recTrackRef.current;
+    if (!track) return;
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    const position = Math.abs(track.scrollLeft);
+    setRecCanPrev(position > 1);
+    setRecCanNext(position < maxScroll - 1);
+  }, []);
+
+  /* Page through the carousel one visible width per arrow press. */
+  const scrollRecommendations = (direction) => {
+    const track = recTrackRef.current;
+    if (!track) return;
+    const rtlSign = window.getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+    track.scrollBy({ left: direction * rtlSign * track.clientWidth, behavior: 'smooth' });
+  };
+
   const t = searchCopy[lang];
 
   useEffect(() => {
@@ -206,6 +432,71 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
+  /* Load personalized provider recommendations from the backend.
+     Deferred to a microtask so state updates never run synchronously
+     inside the effect body. */
+  useEffect(() => {
+    let cancelled = false;
+
+    queueMicrotask(async () => {
+      const token = getToken();
+      const isPatient =
+        Boolean(token) && getSessionRoles().some((role) => String(role).toLowerCase() === 'user');
+
+      /* The recommendation API requires the User (patient) role. */
+      if (!isPatient) {
+        if (!cancelled) setRecommended([]);
+        return;
+      }
+
+      try {
+        const response = await API.post('/Recommendation/GetRecommendations', {
+          latitude: HOME_LOCATION.lat,
+          longitude: HOME_LOCATION.lng,
+          radiusInMeters: RECOMMENDATION_RADIUS_METERS,
+          pageNumber: 1,
+          pageSize: RECOMMENDATION_PAGE_SIZE,
+        });
+        if (cancelled) return;
+        setRecommended(buildRecommendedCards(response?.data));
+        setRecommendedError('');
+      } catch (requestError) {
+        if (cancelled) return;
+        const status = requestError?.response?.status;
+        if (status === 401 || status === 403) {
+          /* Signed in, but not a patient account — nothing to recommend. */
+          setRecommended([]);
+          return;
+        }
+        setRecommended([]);
+        setRecommendedError(
+          'We could not load recommendations right now. Please try again shortly.'
+        );
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /* Re-measure the recommendation carousel when cards appear or the
+     viewport resizes so the arrows enable/disable correctly. The
+     initial measurement is deferred to a microtask. */
+  useEffect(() => {
+    const track = recTrackRef.current;
+    if (!track) return undefined;
+
+    track.addEventListener('scroll', syncRecArrows, { passive: true });
+    window.addEventListener('resize', syncRecArrows);
+    queueMicrotask(syncRecArrows);
+
+    return () => {
+      track.removeEventListener('scroll', syncRecArrows);
+      window.removeEventListener('resize', syncRecArrows);
+    };
+  }, [syncRecArrows, recommended]);
+
   // const handleSearch = (e) => {
   //   e.preventDefault();
   //   const term = searchTerm.trim();
@@ -218,6 +509,12 @@ export default function Home() {
 
   if (!term) return;
 
+  /* AI mode asks the assistant; plain search goes to the provider search. */
+  if (aiEnabled) {
+    router.push(`/ai-assistant?q=${encodeURIComponent(term)}`);
+    return;
+  }
+
   router.push(`/search?q=${encodeURIComponent(term)}`);
 };
 
@@ -229,6 +526,11 @@ export default function Home() {
   const handleNavSearch = (e) => {
     e.preventDefault();
     const term = searchTerm.trim();
+    if (aiEnabled && term) {
+      /* AI mode asks the assistant instead of showing a status message. */
+      router.push(`/ai-assistant?q=${encodeURIComponent(term)}`);
+      return;
+    }
     setSubmittedSearch(term ? { term, ai: aiEnabled } : null);
     document.getElementById('home-search')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
@@ -398,40 +700,95 @@ export default function Home() {
                 View all →
               </a>
             </div>
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {doctors.map((d) => (
-                <div
-                  key={d.name}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${d.gradient} text-sm font-bold text-white`}>
-                      {d.initials}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-slate-900">{d.name}</p>
-                      <p className="text-xs text-slate-500">{d.specialty}</p>
-                    </div>
+            <div className="mt-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {/* Loading skeleton */}
+                {recommended === null && !recommendedError && (
+                  <>
+                    {[0, 1, 2].map((index) => (
+                      <div
+                        key={`recommended-skeleton-${index}`}
+                        className="animate-pulse rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="h-12 w-12 shrink-0 rounded-full bg-slate-100" />
+                          <div className="w-full space-y-2">
+                            <div className="h-3.5 w-3/4 rounded bg-slate-100" />
+                            <div className="h-3 w-1/2 rounded bg-slate-100" />
+                          </div>
+                        </div>
+                        <div className="mt-3 h-3 w-2/3 rounded bg-slate-100" />
+                        <div className="mt-4 flex items-center justify-between">
+                          <div className="h-4 w-16 rounded bg-slate-100" />
+                          <div className="h-8 w-24 rounded-full bg-slate-100" />
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                )}
+
+                {/* API error */}
+                {!recommendedError && recommended !== null && recommended.length === 0 && (
+                  <div className="col-span-full rounded-2xl border border-dashed border-slate-200 bg-white p-8 text-center sm:p-10">
+                    <p className="text-sm font-semibold text-slate-700">
+                      No recommendations available yet.
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">
+                      Recommendations are built from your medical records — add a record and we will
+                      suggest providers that fit your needs.
+                    </p>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
-                    <StarIcon className="h-3.5 w-3.5 text-amber-400" />
-                    <span>
-                      <span className="font-bold text-slate-800">{d.rating}</span> ({d.reviews} reviews)
-                    </span>
-                    <span className="text-slate-300">•</span>
-                    <span>{d.distance}</span>
+                )}
+
+                {recommendedError && (
+                  <div className="col-span-full rounded-2xl border border-dashed border-amber-200 bg-amber-50/60 p-8 text-center sm:p-10">
+                    <p className="text-sm font-semibold text-amber-800">
+                      We could not load your recommendations.
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-amber-700">{recommendedError}</p>
                   </div>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="text-sm font-extrabold text-blue-600">{d.price} EGP</span>
-                    <button
-                      type="button"
-                      className="rounded-full bg-blue-600 px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-blue-500/20 transition hover:bg-blue-700"
-                    >
-                      Book Now
-                    </button>
+                )}
+              </div>
+
+              {/* Real recommendations — a horizontal carousel. Every card stays in the
+                  DOM; only the visible window changes with the available width. */}
+              {Array.isArray(recommended) && recommended.length > 0 && (
+                <div className="relative mt-4">
+                  <div
+                    ref={recTrackRef}
+                    className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  >
+                    {recommended.map((rec) => (
+                      <div
+                        key={rec.key}
+                        className="flex w-full shrink-0 snap-start md:w-[calc((100%_-_32px)/3)] xl:w-[calc((100%_-_48px)/4)]"
+                      >
+                        <RecommendedProviderCard rec={rec} />
+                      </div>
+                    ))}
                   </div>
+
+                  {/* Left/right arrows page through the remaining recommendations. */}
+                  <button
+                    type="button"
+                    aria-label="Show previous recommendations"
+                    onClick={() => scrollRecommendations(-1)}
+                    disabled={!recCanPrev}
+                    className="absolute left-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-blue-600 shadow-md transition hover:bg-blue-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    <ChevronIcon className="h-4 w-4 rotate-180" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Show next recommendations"
+                    onClick={() => scrollRecommendations(1)}
+                    disabled={!recCanNext}
+                    className="absolute right-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-blue-600 shadow-md transition hover:bg-blue-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:pointer-events-none disabled:opacity-40"
+                  >
+                    <ChevronIcon className="h-4 w-4" />
+                  </button>
                 </div>
-              ))}
+              )}
             </div>
           </div>
 

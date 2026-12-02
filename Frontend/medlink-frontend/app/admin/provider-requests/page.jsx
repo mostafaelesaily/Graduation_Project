@@ -1,14 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import API from '../../../api/axios';
+import API, { API_BASE_URL } from '../../../api/axios';
 import { decodeJwt, getClaim, getRoles } from '@/lib/auth';
 import { getToken, getStoredUserName, clearSession } from '@/lib/session';
 
 /* ---------- Configuration ---------- */
 
-const API_ORIGIN = 'https://localhost:7048';
+/** Origin of the backend, derived from the configured API base URL so
+ *  document links keep working whichever port the API runs on. */
+function resolveApiOrigin() {
+  try {
+    return new URL(API_BASE_URL).origin;
+  } catch {
+    return 'https://localhost:44302';
+  }
+}
+
+const API_ORIGIN = resolveApiOrigin();
 const PAGE_SIZE = 5;
 const STATUS_TABS = ['Pending', 'Approved', 'Rejected'];
 const AVATAR_COLORS = [
@@ -18,6 +28,21 @@ const AVATAR_COLORS = [
   'bg-[#e8824d]',
   'bg-[#0ea5e9]',
 ];
+
+/* Backend serialises the enums as numbers: Approved = 0, Pending = 1, Rejected = 2
+ * and ProviderType Lab/Hospital/Clinic. */
+const VERIFICATION_STATUS_LABELS = ['Approved', 'Pending', 'Rejected'];
+const PROVIDER_TYPE_LABELS = ['Lab', 'Hospital', 'Clinic'];
+
+function verificationStatusLabel(value) {
+  if (typeof value === 'string') return value;
+  return VERIFICATION_STATUS_LABELS[value] ?? 'Unknown';
+}
+
+function providerTypeLabel(value) {
+  if (typeof value === 'string') return value;
+  return PROVIDER_TYPE_LABELS[value] ?? 'Unknown';
+}
 
 /* ---------- Icons ---------- */
 
@@ -92,13 +117,26 @@ function formatDate(value) {
 function resolveFileUrl(path) {
   if (!path) return null;
   if (/^https?:\/\//i.test(path)) return path;
-  return `${API_ORIGIN}/${String(path).replace(/^\/+/, '')}`;
+  // The API stores Windows-style paths (e.g. "ProviderLicenses\<guid>.png").
+  const relative = String(path).replace(/\\/g, '/').replace(/^\/+/, '');
+  return `${API_ORIGIN}/${relative}`;
 }
 
 function errorMessage(error) {
   if (error?.response?.status === 403) return 'You do not have permission to perform this action.';
   if (error?.response?.status === 401) return 'Your session has expired. Please sign in again.';
   return error?.response?.data?.message || error?.response?.data?.title || 'Something went wrong. Please try again.';
+}
+
+/** One label/value pair inside the provider details modal. */
+function DetailField({ label, value, span = false }) {
+  const text = value === null || value === undefined || value === '' ? '—' : value;
+  return (
+    <div className={span ? 'sm:col-span-2' : ''}>
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">{label}</p>
+      <p className="mt-1 break-words text-sm font-semibold leading-6 text-slate-800">{text}</p>
+    </div>
+  );
 }
 
 /* ---------- Page ---------- */
@@ -119,8 +157,13 @@ export default function ProviderRequestsPage() {
   const [forbidden, setForbidden] = useState(false);
   const [busyId, setBusyId] = useState('');
   const [rejectTarget, setRejectTarget] = useState(null);
+  const [viewTarget, setViewTarget] = useState(null);
+  const [viewProfile, setViewProfile] = useState(null);
+  const [viewLoading, setViewLoading] = useState(false);
+  const [viewError, setViewError] = useState('');
   const [toast, setToast] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const viewAbortRef = useRef(null);
 
   /* Read the signed-in admin from the JWT. */
   useEffect(() => {
@@ -241,6 +284,43 @@ export default function ProviderRequestsPage() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  /* ---------- Provider details (View) ---------- */
+
+  /* Opens the details modal and loads the selected provider's real profile
+     from GET /api/ProviderProfile/{providerProfileId} (public endpoint). */
+  const openProvider = useCallback((provider) => {
+    viewAbortRef.current?.abort();
+    const controller = new AbortController();
+    viewAbortRef.current = controller;
+
+    setViewTarget(provider);
+    setViewProfile(null);
+    setViewError('');
+    setViewLoading(true);
+
+    API.get(`/ProviderProfile/${provider.providerId}`, { signal: controller.signal })
+      .then((response) => setViewProfile(response.data))
+      .catch((requestError) => {
+        if (requestError.code === 'ERR_CANCELED') return;
+        setViewError('Could not load the full profile — showing the request details only.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setViewLoading(false);
+      });
+  }, []);
+
+  const closeView = useCallback(() => {
+    viewAbortRef.current?.abort();
+    viewAbortRef.current = null;
+    setViewTarget(null);
+    setViewProfile(null);
+    setViewError('');
+    setViewLoading(false);
+  }, []);
+
+  /* Cancel any in-flight profile request when the page unmounts. */
+  useEffect(() => () => viewAbortRef.current?.abort(), []);
+
   const runAction = useCallback(
     async (providerId, action) => {
       if (!auth) return;
@@ -254,6 +334,7 @@ export default function ProviderRequestsPage() {
           message: action === 'accept' ? 'Provider approved successfully.' : 'Provider request rejected.',
         });
         setRejectTarget(null);
+        closeView();
         setRefreshKey((key) => key + 1);
       } catch (requestError) {
         if (requestError.response?.status === 401) {
@@ -265,7 +346,7 @@ export default function ProviderRequestsPage() {
         setBusyId('');
       }
     },
-    [auth, router]
+    [auth, closeView, router]
   );
 
   const handleLogout = () => {
@@ -517,6 +598,14 @@ export default function ProviderRequestsPage() {
                             <button
                               type="button"
                               disabled={isBusy}
+                              onClick={() => openProvider(provider)}
+                              className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              View
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
                               onClick={() => setRejectTarget(provider)}
                               className="rounded-full border border-[#f0c7c7] bg-white px-5 py-2 text-sm font-semibold text-[#e05c5c] transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
                             >
@@ -583,6 +672,187 @@ export default function ProviderRequestsPage() {
           </div>
         </div>
       </main>
+
+      {/* ---------- Provider details ---------- */}
+      {viewTarget && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 px-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Provider details"
+          onClick={closeView}
+        >
+          <div
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl sm:p-8"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-4">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#1f6bff] text-base font-bold text-white">
+                  {getInitials(viewTarget.userName)}
+                </span>
+                <div className="min-w-0">
+                  <h2 className="truncate text-xl font-extrabold text-slate-900">
+                    {viewTarget.userName || 'Unnamed provider'}
+                  </h2>
+                  <p className="truncate text-sm text-slate-500">{viewTarget.email || '—'}</p>
+                  <span
+                    className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-bold ${
+                      verificationStatusLabel(viewProfile?.verificationStatus ?? viewTarget.status) === 'Approved'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : verificationStatusLabel(viewProfile?.verificationStatus ?? viewTarget.status) === 'Rejected'
+                          ? 'bg-rose-50 text-rose-600'
+                          : 'bg-amber-50 text-amber-600'
+                    }`}
+                  >
+                    {verificationStatusLabel(viewProfile?.verificationStatus ?? viewTarget.status)}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeView}
+                aria-label="Close provider details"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-50"
+              >
+                ✕
+              </button>
+            </div>
+
+            {viewError && (
+              <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-700">
+                {viewError}
+              </p>
+            )}
+
+            {viewLoading && (
+              <div className="mt-6 space-y-3">
+                {['w-1/2', 'w-2/3', 'w-1/3', 'w-3/4'].map((width) => (
+                  <div key={width} className={`h-4 animate-pulse rounded bg-slate-100 ${width}`} />
+                ))}
+              </div>
+            )}
+
+            {!viewLoading && (
+              <>
+                <div className="mt-6 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                  <DetailField label="Phone" value={viewProfile?.phoneNumber || viewTarget.phoneNumber} />
+                  <DetailField
+                    label="Provider type"
+                    value={viewProfile ? providerTypeLabel(viewProfile.providerType) : ''}
+                  />
+                  <DetailField label="Service / specialty" value={viewTarget.serviceName} />
+                  <DetailField label="Submitted" value={formatDate(viewTarget.createdAt)} />
+                  <DetailField
+                    label="License document"
+                    span
+                    value={
+                      resolveFileUrl(viewTarget.licenseImageUrl) ? (
+                        <a
+                          href={resolveFileUrl(viewTarget.licenseImageUrl)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-[#1f6bff] hover:underline"
+                        >
+                          View document
+                        </a>
+                      ) : (
+                        'Not provided'
+                      )
+                    }
+                  />
+                </div>
+
+                {viewProfile?.bio && (
+                  <div className="mt-5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Bio</p>
+                    <p className="mt-1.5 text-sm leading-6 text-slate-600">{viewProfile.bio}</p>
+                  </div>
+                )}
+
+                {viewProfile?.services?.length > 0 && (
+                  <div className="mt-5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Services offered</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {viewProfile.services.map((service) => (
+                        <span
+                          key={service.id}
+                          className="rounded-full bg-[#eef6fd] px-3 py-1.5 text-xs font-semibold text-[#08294d]"
+                        >
+                          {service.serviceName}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {viewProfile?.locations?.length > 0 && (
+                  <div className="mt-5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">Address</p>
+                    <div className="mt-2 space-y-2">
+                      {viewProfile.locations.map((location) => (
+                        <p key={location.id} className="text-sm leading-6 text-slate-700">
+                          {location.branchName ? <span className="font-semibold">{location.branchName} — </span> : null}
+                          {location.address}
+                          {location.postalCode ? (
+                            <span className="text-slate-500"> (postal code {location.postalCode})</span>
+                          ) : null}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {viewProfile && (
+                  <div className="mt-5 grid grid-cols-3 gap-3 rounded-2xl bg-[#f7f9fc] p-4 text-center">
+                    <div>
+                      <p className="text-lg font-extrabold text-[#08294d]">
+                        {Number(viewProfile.averageRating || 0).toFixed(1)}
+                      </p>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Rating</p>
+                    </div>
+                    <div>
+                      <p className="text-lg font-extrabold text-[#08294d]">{viewProfile.totalReviews ?? 0}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Reviews</p>
+                    </div>
+                    <div>
+                      <p className="text-lg font-extrabold text-[#08294d]">{viewProfile.totalBookings ?? 0}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Bookings</p>
+                    </div>
+                  </div>
+                )}
+
+                <div className="mt-7 flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={closeView}
+                    className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === viewTarget.providerId}
+                    onClick={() => runAction(viewTarget.providerId, 'reject')}
+                    className="rounded-full border border-[#f0c7c7] bg-white px-5 py-2.5 text-sm font-semibold text-[#e05c5c] transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === viewTarget.providerId}
+                    onClick={() => runAction(viewTarget.providerId, 'accept')}
+                    className="rounded-full bg-[#1f6bff] px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-500/25 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {busyId === viewTarget.providerId ? 'Working…' : 'Accept'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* ---------- Reject confirmation ---------- */}
       {rejectTarget && (
