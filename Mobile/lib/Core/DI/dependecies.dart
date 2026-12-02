@@ -8,6 +8,9 @@ import 'package:medlink/Features/Appointments/Domain/Repos/appointments_reposito
 import 'package:medlink/Features/Auth/Data/datasources/auth_remote_data_source.dart';
 import 'package:medlink/Features/Auth/Data/repos/auth_repository_impl.dart';
 import 'package:medlink/Features/Auth/Domain/Repos/auth_repository.dart';
+import 'package:medlink/Features/PatientProfile/Data/datasources/patient_profile_remote_data_source.dart';
+import 'package:medlink/Features/PatientProfile/Data/repos/patient_profile_repository_impl.dart';
+import 'package:medlink/Features/PatientProfile/Domain/Repos/patient_profile_repository.dart';
 import 'package:medlink/Features/ProviderProfile/Data/datasources/provider_remote_data_source.dart';
 import 'package:medlink/Features/ProviderProfile/Data/repos/provider_repository_impl.dart';
 import 'package:medlink/Features/ProviderProfile/Domain/Repos/provider_repository.dart';
@@ -26,6 +29,7 @@ class Dependencies {
   late final SearchRemoteDataSource searchRemoteDataSource;
   late final SearchRepository searchRepository;
   late final GoogleAuthService googleAuthService;
+  late final PatientProfileRepository patientProfileRepository;
 
   Dependencies() {
     tokenStorage = TokenStorage();
@@ -50,6 +54,10 @@ class Dependencies {
 
     appointmentsRepository = AppointmentsRepositoryImpl(
       remoteDataSource: AppointmentsRemoteDataSource(client: apiClient),
+    );
+
+    patientProfileRepository = PatientProfileRepositoryImpl(
+      remoteDataSource: PatientProfileRemoteDataSource(client: apiClient),
     );
 
     locationService = LocationService();

@@ -16,6 +16,9 @@ import 'package:medlink/Features/Home/Presentation/View/widgets/home_bottom_nav.
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_header.dart';
 import 'package:medlink/Features/Home/Presentation/View/widgets/home_tab.dart';
 
+import 'package:medlink/Features/PatientProfile/Presentation/Cubit/patient_profile_cubit.dart';
+import 'package:medlink/Features/PatientProfile/Presentation/View/profile_tab.dart';
+
 import 'package:medlink/Features/Search/Presentation/View/search_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -29,6 +32,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   static const _appointmentsIndex = 2;
+  static const _profileIndex = 4;
 
   int _currentIndex = 0;
 
@@ -38,6 +42,10 @@ class _HomeScreenState extends State<HomeScreen> {
   void _openTab(int index) {
     if (index == _appointmentsIndex) {
       context.read<AppointmentsCubit>().load();
+    }
+
+    if (index == _profileIndex) {
+      context.read<PatientProfileCubit>().load();
     }
 
     setState(() {
@@ -60,7 +68,10 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 8, left: 8, right: 8),
-              child: const HomeHeader(hasUnreadNotifications: true),
+              child: HomeHeader(
+                hasUnreadNotifications: true,
+                onProfileTap: () => _openTab(_profileIndex),
+              ),
             ),
 
             SizedBox(height: 20.h),
@@ -77,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const _ComingSoonTab(title: 'Records'),
 
-                  const _ComingSoonTab(title: 'Profile'),
+                  const ProfileTab(),
                 ],
               ),
             ),
