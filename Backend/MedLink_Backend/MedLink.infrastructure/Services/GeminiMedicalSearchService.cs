@@ -335,5 +335,93 @@ Extract ONE short search keyword as valid JSON only, following the specified sch
                 throw;
             }
         }
+
+        public async Task<string> CallGeminiWithPromptAsync(
+            string systemPrompt,
+            string userMessage,
+            CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var apiKey = _configuration["Gemini:ApiKey"];
+                if (string.IsNullOrWhiteSpace(apiKey))
+                {
+                    _logger.LogError("Gemini API key not configured");
+                    throw new InvalidOperationException("Gemini API key is not configured");
+                }
+
+                var model = _configuration["Gemini:Model"] ?? "gemini-3.5-flash-lite";
+
+                var requestPayload = new
+                {
+                    system_instruction = new { parts = new[] { new { text = systemPrompt } } },
+                    contents = new[]
+                    {
+                        new
+                        {
+                            role = "user",
+                            parts = new[] { new { text = userMessage } }
+                        }
+                    }
+                };
+
+                var url = string.Format(GEMINI_API_URL, model) + $"?key={apiKey}";
+                var jsonContent = JsonSerializer.Serialize(requestPayload);
+                var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+                _logger.LogInformation("Calling Gemini API with custom prompt, Model: {Model}", model);
+
+                var response = await _httpClient.PostAsync(url, content, cancellationToken);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
+                    _logger.LogError("Gemini API returned {StatusCode}: {ErrorBody}", (int)response.StatusCode, errorBody);
+                    throw new HttpRequestException(
+                        $"Gemini API error {(int)response.StatusCode}: {errorBody}");
+                }
+
+                var responseContent = await response.Content.ReadAsStringAsync(cancellationToken);
+
+                using (var doc = JsonDocument.Parse(responseContent))
+                {
+                    var root = doc.RootElement;
+                    if (root.TryGetProperty("candidates", out var candidates) && candidates.GetArrayLength() > 0)
+                    {
+                        var candidate = candidates[0];
+                        if (candidate.TryGetProperty("content", out var contentObj) &&
+                            contentObj.TryGetProperty("parts", out var parts) &&
+                            parts.GetArrayLength() > 0)
+                        {
+                            var part = parts[0];
+                            if (part.TryGetProperty("text", out var textProp))
+                            {
+                                var responseText = textProp.GetString() ?? string.Empty;
+                                _logger.LogInformation("Gemini API call completed successfully");
+                                return responseText;
+                            }
+                        }
+                    }
+                }
+
+                _logger.LogWarning("Unexpected Gemini response structure");
+                return string.Empty;
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogError(ex, "HTTP error when calling Gemini API");
+                throw;
+            }
+            catch (OperationCanceledException ex)
+            {
+                _logger.LogWarning(ex, "Gemini API call was cancelled");
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error calling Gemini API with custom prompt");
+                throw;
+            }
+        }
     }
 }

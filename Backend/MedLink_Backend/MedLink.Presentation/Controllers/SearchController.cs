@@ -9,10 +9,14 @@ namespace MedLink.Presentation.Controllers
     public class SearchController : ControllerBase
     {
         private readonly IMedicalSearchService _medicalSearchService;
+        private readonly IAISearchService _aiSearchService;
 
-        public SearchController(IMedicalSearchService medicalSearchService)
+        public SearchController(
+            IMedicalSearchService medicalSearchService,
+            IAISearchService aiSearchService)
         {
             _medicalSearchService = medicalSearchService;
+            _aiSearchService = aiSearchService;
         }
 
         /// <summary>
@@ -27,6 +31,21 @@ namespace MedLink.Presentation.Controllers
                 return BadRequest(ModelState);
 
             var result = await _medicalSearchService.SearchAsync(request);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Performs AI-enhanced medical search - extracts keywords from patient description, then searches both internal and external providers
+        /// </summary>
+        /// <param name="request">AI search request with patient description, location, and radius</param>
+        /// <returns>Unified search results containing both internal and external providers</returns>
+        [HttpPost("[action]")]
+        public async Task<IActionResult> AISearch([FromBody] AISearchRequestDto request)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var result = await _aiSearchService.SearchByDescriptionAsync(request);
             return Ok(result);
         }
     }
