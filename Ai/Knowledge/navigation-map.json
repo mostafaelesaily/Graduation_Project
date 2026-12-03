@@ -1,239 +1,249 @@
 {
-  "_about": "MedLink screens for the AI assistant. The assistant returns a screen key in suggested_actions; the web/mobile app maps it to its own route. Web routes and mobile tabs are placeholders: the frontend and mobile teams should replace them with the real routes.",
-  "version": "1.0",
-  "mobile_bottom_navigation": ["Home", "Search", "Appointments", "Records", "Profile"],
+  "_about": "Real MedLink screens (checked against the repository on 2026-12-03). The assistant returns one screen key in suggested_action.screen; the web app maps the key to its route (components/ai-assistant-widget.jsx SCREEN_ROUTES). Use only keys under 'screens'. Keys under 'planned' are NOT built yet: never return them as a button; say the feature is coming later.",
+  "version": "2.0",
+  "mobile_bottom_navigation": [
+    "Home",
+    "Search (coming soon)",
+    "Appts",
+    "Records (coming soon)",
+    "Profile"
+  ],
   "screens": {
     "common.landing": {
       "title": "Landing Page",
-      "roles": ["guest"],
-      "web_route": "/",
-      "mobile": "Onboarding",
-      "description": "Hero message, quick search, AI assistant preview, six service shortcuts and the steps Search, Book, Get Care."
+      "roles": [
+        "guest"
+      ],
+      "status": "available",
+      "web_route": "/landing",
+      "mobile": "Onboarding (3 screens)",
+      "description": "Hero, Our Services, How MedLink Works, About; Log in and Get Started buttons."
     },
     "common.signup": {
       "title": "Create Account",
-      "roles": ["guest"],
-      "web_route": "/signup",
-      "mobile": "Get Started > Create Account",
-      "description": "Choose Patient / User or Provider; name, email, Egyptian phone, password, or Continue with Google."
-    },
-    "common.verify_email": {
-      "title": "Verify Email",
-      "roles": ["guest"],
-      "web_route": "/verify-email",
-      "mobile": "Verify Email",
-      "description": "Open the link sent to the email; resend or change the address."
+      "roles": [
+        "guest"
+      ],
+      "status": "available",
+      "web_route": "/register",
+      "mobile": "Sign Up",
+      "description": "Choose Patient or Provider. Patient: full name, email, phone, password, or Continue with Google."
     },
     "common.login": {
       "title": "Log In",
-      "roles": ["guest"],
+      "roles": [
+        "guest"
+      ],
+      "status": "available",
       "web_route": "/login",
       "mobile": "Log In",
-      "description": "Email and password, remember me, forgot password, Google sign-in."
-    },
-    "common.forgot_password": {
-      "title": "Forgot Password",
-      "roles": ["guest"],
-      "web_route": "/forgot-password",
-      "mobile": "Log In > Forgot password",
-      "description": "Send a password reset link to the email."
-    },
-    "common.notifications": {
-      "title": "Notifications",
-      "roles": ["patient", "provider"],
-      "web_route": "/notifications",
-      "mobile": "Bell icon (top bar)",
-      "description": "Booking updates, reminders and verification results."
+      "description": "Email and password, or Google sign-in. The email must be confirmed first."
     },
     "common.help": {
-      "title": "Help & Support",
-      "roles": ["patient", "provider"],
+      "title": "Help Center",
+      "roles": [
+        "guest",
+        "patient",
+        "provider"
+      ],
+      "status": "available",
       "web_route": "/help",
-      "mobile": "Profile > Help & Support",
-      "description": "Contact MedLink support."
+      "mobile": null,
+      "description": "Common questions plus the support email and phone."
     },
-
+    "common.contact": {
+      "title": "Contact Us",
+      "roles": [
+        "guest",
+        "patient",
+        "provider"
+      ],
+      "status": "available",
+      "web_route": "/contact",
+      "mobile": null,
+      "description": "Contact form and MedLink contact details."
+    },
+    "common.about": {
+      "title": "About MedLink",
+      "roles": [
+        "guest",
+        "patient",
+        "provider"
+      ],
+      "status": "available",
+      "web_route": "/about",
+      "mobile": null,
+      "description": "What MedLink is and the team behind it."
+    },
+    "common.privacy": {
+      "title": "Privacy Policy",
+      "roles": [
+        "guest",
+        "patient",
+        "provider"
+      ],
+      "status": "available",
+      "web_route": "/privacy",
+      "mobile": null,
+      "description": "How MedLink handles personal and medical data."
+    },
+    "common.terms": {
+      "title": "Terms of Service",
+      "roles": [
+        "guest",
+        "patient",
+        "provider"
+      ],
+      "status": "available",
+      "web_route": "/terms",
+      "mobile": null,
+      "description": "Rules for using MedLink."
+    },
     "patient.home": {
       "title": "Patient Home",
-      "roles": ["patient"],
+      "roles": [
+        "patient"
+      ],
+      "status": "available",
       "web_route": "/home",
       "mobile": "Home tab",
-      "description": "Greeting, search bar with AI Assistant switch, service shortcuts, recommended providers and next appointment."
+      "description": "Greeting, your location, one search bar with an AI switch and a mic button, Our Services shortcuts (Doctors, Hospitals, Clinics, Laboratories, Radiology, Nearby) and Recommended for you (based on your medical records)."
     },
     "patient.search": {
       "title": "Search Providers",
-      "roles": ["patient", "guest"],
-      "web_route": "/search",
-      "mobile": "Search tab",
-      "params": ["specialty", "providerType", "area"],
-      "description": "Search by specialty, provider type, area or name with filters."
-    },
-    "patient.nearby_map": {
-      "title": "Nearby Providers (Map)",
-      "roles": ["patient", "guest"],
-      "web_route": "/search/map",
-      "mobile": "Search tab > Map",
-      "description": "Nearest verified providers on Google Maps sorted by distance."
+      "roles": [
+        "patient"
+      ],
+      "status": "available",
+      "web_route": "/search?q={keyword}",
+      "mobile": "Home tab > search bar",
+      "description": "Search verified MedLink providers by a word (service name), choose the city (Cairo, Giza, Alexandria). Shows MedLink partners (Verified Partner) and outside places from Google Maps.",
+      "params": [
+        "q"
+      ]
     },
     "patient.ai_search": {
       "title": "AI Search",
-      "roles": ["patient"],
-      "web_route": "/ai-search",
-      "mobile": "Search tab > AI Search",
-      "description": "Type or speak symptoms; the AI suggests a specialty and shows matching verified providers."
+      "roles": [
+        "patient"
+      ],
+      "status": "available",
+      "web_route": "/search?q={specialty}",
+      "mobile": "Home tab > search bar with Toggle AI",
+      "description": "Describe your need in your own words with the AI switch on; MedLink understands the specialty, area and time and shows matching verified providers.",
+      "params": [
+        "q"
+      ]
     },
     "patient.ai_assistant": {
-      "title": "AI Health Assistant (Chat)",
-      "roles": ["patient"],
+      "title": "AI Health Assistant",
+      "roles": [
+        "patient"
+      ],
+      "status": "available",
       "web_route": "/ai-assistant",
-      "mobile": "Robot icon",
-      "description": "Chat about symptoms and MedLink help (next phase)."
+      "mobile": "AI Navigator card on Home",
+      "description": "Full chat page; also the floating assistant button on patient pages (web)."
     },
     "patient.provider_profile": {
       "title": "Provider Profile",
-      "roles": ["patient", "guest"],
-      "web_route": "/providers/{providerId}",
+      "roles": [
+        "patient"
+      ],
+      "status": "available",
+      "web_route": "/provider/{providerId}",
       "mobile": "Provider Profile",
-      "params": ["providerId"],
-      "description": "Verified badge, services with fees, locations, working hours, free slots and reviews."
+      "description": "Services, locations on the map, reviews, member since and number of bookings.",
+      "params": [
+        "providerId"
+      ]
     },
     "patient.book_appointment": {
-      "title": "Book Appointment",
-      "roles": ["patient"],
-      "web_route": "/providers/{providerId}/book",
-      "mobile": "Provider Profile > Book Now",
-      "params": ["providerId"],
-      "description": "Choose service, day and free slot, add notes, confirm."
+      "title": "Appointment Booking",
+      "roles": [
+        "patient"
+      ],
+      "status": "mobile_only",
+      "web_route": null,
+      "mobile": "Provider Profile > Book",
+      "description": "Choose a day and a free time from the provider's working hours, add optional notes, confirm. In-person visit."
     },
     "patient.appointments": {
       "title": "My Appointments",
-      "roles": ["patient"],
-      "web_route": "/appointments",
-      "mobile": "Appointments tab",
-      "description": "Upcoming, past and cancelled bookings; view, cancel, reschedule, rate after a completed visit."
-    },
-    "patient.review_provider": {
-      "title": "Rate & Review",
-      "roles": ["patient"],
-      "web_route": "/appointments/{bookingId}/review",
-      "mobile": "Appointments tab > Past > Rate",
-      "params": ["bookingId"],
-      "description": "Star rating and comment for a completed visit."
-    },
-    "patient.medical_history": {
-      "title": "Medical History",
-      "roles": ["patient"],
-      "web_route": "/medical-history",
-      "mobile": "Records tab",
-      "description": "Timeline of visits, doctor notes, lab results and imaging; upload or share files."
+      "roles": [
+        "patient"
+      ],
+      "status": "mobile_only",
+      "web_route": null,
+      "mobile": "Appts tab",
+      "description": "Mobile Appts tab: Upcoming, Past Visits, Cancelled; cancel, edit notes, add to calendar, open the location. The website has no appointments page yet."
     },
     "patient.profile": {
       "title": "My Profile",
-      "roles": ["patient"],
-      "web_route": "/profile",
+      "roles": [
+        "patient"
+      ],
+      "status": "available",
+      "web_route": "/patient/profile",
       "mobile": "Profile tab",
-      "description": "Personal details, password and health profile."
+      "description": "Full name, email, phone number and preferred language; edit profile; log out."
     },
-
     "provider.signup": {
-      "title": "Provider Sign Up (Step 1 of 3)",
-      "roles": ["guest"],
-      "web_route": "/provider/signup",
-      "mobile": "Create Account > Provider",
-      "description": "Name, 14-digit national ID, email, phone, password or Google."
-    },
-    "provider.verification": {
-      "title": "Provider Verification (Step 2 of 3)",
-      "roles": ["provider"],
-      "web_route": "/provider/verification",
-      "mobile": "Provider Verification",
-      "description": "Service type, service name, location, phone, postal code, tax number, medical license (PDF/JPG/PNG, 10 MB), Submit for Review."
+      "title": "Provider Sign Up",
+      "roles": [
+        "guest"
+      ],
+      "status": "available",
+      "web_route": "/register",
+      "mobile": "Sign Up > Provider",
+      "description": "Provider account, service information, business documents and medical license."
     },
     "provider.under_review": {
-      "title": "Request Under Review (Step 3 of 3)",
-      "roles": ["provider"],
-      "web_route": "/provider/under-review",
-      "mobile": "Request Under Review",
-      "description": "Waiting for admin approval (up to 48 hours); result by email."
+      "title": "Request Under Review",
+      "roles": [
+        "provider"
+      ],
+      "status": "mobile_only",
+      "web_route": null,
+      "mobile": "Provider Sign Up > Step 3",
+      "description": "Shown after submitting: the admin team is reviewing the documents."
     },
     "provider.dashboard": {
       "title": "Provider Dashboard",
-      "roles": ["provider"],
+      "roles": [
+        "provider"
+      ],
+      "status": "available",
       "web_route": "/provider/dashboard",
-      "mobile": "Home tab (provider)",
-      "description": "Overview of bookings, ratings and activity."
+      "mobile": null,
+      "description": "Booking statistics, bookings table with filters Today, Next 7 days, Pending, Cancelled; approve, cancel, select several and cancel; weekly availability."
     },
-    "provider.bookings": {
-      "title": "My Bookings (Provider)",
-      "roles": ["provider"],
-      "web_route": "/provider/bookings",
-      "mobile": "Appointments tab (provider)",
-      "description": "Today, next 7 days, pending and cancelled; accept or cancel one or many; reschedule; mark visit outcome."
+    "provider.profile": {
+      "title": "Provider Profile (edit)",
+      "roles": [
+        "provider"
+      ],
+      "status": "available",
+      "web_route": "/provider/profile",
+      "mobile": null,
+      "description": "Edit bio; add, edit or remove services (name, description, active) and locations (branch name, address, map position, postal code, phone, active)."
     },
-    "provider.schedule": {
-      "title": "Weekly Time Slots",
-      "roles": ["provider"],
-      "web_route": "/provider/schedule",
-      "mobile": "Profile > Schedule",
-      "description": "Set working days, hours and days off."
-    },
-    "provider.services": {
-      "title": "Services & Prices",
-      "roles": ["provider"],
-      "web_route": "/provider/services",
-      "mobile": "Profile > Services",
-      "description": "Add services from the MedLink list with price in EGP; activate or deactivate."
-    },
-    "provider.locations": {
-      "title": "Branch Locations",
-      "roles": ["provider"],
-      "web_route": "/provider/locations",
-      "mobile": "Profile > Branches",
-      "description": "Branch name, address, postal code, phone and map position."
-    },
-    "provider.add_medical_record": {
-      "title": "Add Medical History",
-      "roles": ["provider"],
-      "web_route": "/provider/patients/{patientId}/history/new",
-      "mobile": "Bookings > Patient > Add Record",
-      "params": ["patientId"],
-      "description": "Title, diagnosis and description required; notes optional."
-    },
-    "provider.reviews": {
-      "title": "Ratings & Reviews",
-      "roles": ["provider"],
-      "web_route": "/provider/reviews",
-      "mobile": "Profile > Reviews",
-      "description": "Reviews from completed visits."
-    },
-
     "admin.provider_requests": {
       "title": "Provider Requests",
-      "roles": ["admin"],
+      "roles": [
+        "admin"
+      ],
+      "status": "available",
       "web_route": "/admin/provider-requests",
       "mobile": null,
-      "description": "Pending provider applications; view license; accept or reject with reason."
-    },
-    "admin.users": {
-      "title": "Manage Users",
-      "roles": ["admin"],
-      "web_route": "/admin/users",
-      "mobile": null,
-      "description": "Activate or deactivate patient and provider accounts."
-    },
-    "admin.reviews": {
-      "title": "Moderate Reviews",
-      "roles": ["admin"],
-      "web_route": "/admin/reviews",
-      "mobile": null,
-      "description": "Approve or remove reviews."
-    },
-    "admin.reports": {
-      "title": "Reports",
-      "roles": ["admin"],
-      "web_route": "/admin/reports",
-      "mobile": null,
-      "description": "Reports on providers, bookings and reviews."
+      "description": "List of provider applications with details and license; accept or reject."
     }
+  },
+  "planned": {
+    "patient.medical_history": "Records screen (mobile tab shows Coming soon; no web page yet).",
+    "common.notifications": "Notifications page (the bell icon exists, there is no notifications page yet).",
+    "common.forgot_password": "Forgot password page (the link exists on login, the page is not built yet).",
+    "patient.review_provider": "Writing a review after a visit.",
+    "patient.reschedule": "Rescheduling a booking."
   }
 }

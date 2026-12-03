@@ -31,6 +31,7 @@ builder.Services.AddGeminiChatbotService();
 builder.Services.AddAppDI();
 builder.Services.AddMedicalSearchDI();
 builder.Services.AddChatbotDI();
+builder.Services.AddReviewDI();
 
 var app = builder.Build();
 

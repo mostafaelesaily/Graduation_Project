@@ -1,0 +1,1275 @@
+{
+  "_about": "Standard search words for the 21 MedLink specialties. search_keywords are matched with SQL LIKE %word% against ProviderService.ServiceName and Description, so they were picked to be words providers actually write, and checked against false matches (see avoid). patient_words are how patients describe the need; they help the model understand and are NOT sent to LIKE. The backend adds search_keywords of the chosen specialty to the keywords the model returns (AI search and Recommended for you).",
+  "version": "1.0",
+  "date": "2026-12-03",
+  "how_to_use": [
+    "If a provider was found by a keyword of this specialty but its service text contains a word from exclude_if_contains, drop that match (for example Urology must not return Neurology).",
+    "Take the specialty the model returned (one of the 21 names).",
+    "Search with the model's search_keywords first, then add this specialty's search_keywords.en and search_keywords.ar (dedupe, case-insensitive).",
+    "Run one LIKE query per keyword and merge by provider; more matched keywords = stronger match.",
+    "Arabic words already include the common spelling variants (أ/ا, ة/ه, ى/ي)."
+  ],
+  "avoid": {
+    "Ortho": "matches Orthodontics (dentistry)",
+    "CT": "matches doCTor, produCT",
+    "GI": "matches surGIcal",
+    "Therapy": "matches Physical Therapy and Psychotherapy",
+    "Surgery / جراحة": "matches every kind of surgery",
+    "كلي": "matches اكلينيكي and كلية",
+    "نظر": "matches انتظار and منظار",
+    "Urology": "is inside Neurology, so use exclude_if_contains",
+    "ENT": "matches dENTal, cENTer, patiENT",
+    "Ear": "matches hEARt, nEAR, yEAR",
+    "Uro": "matches nEURology",
+    "Liver": "matches deLIVERy",
+    "Kid": "matches KIDney",
+    "Lab": "matches every lab (generic)",
+    "GP": "too short",
+    "OB": "too short",
+    "عين": "matches عين شمس and معين",
+    "دم": "too short",
+    "مخ": "too short",
+    "clinic / doctor / center / medical / hospital / عيادة / دكتور / مركز / طبي / مستشفى / معمل": "match almost every provider"
+  },
+  "specialties": {
+    "General Practice": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "General Practice",
+          "General Practitioner",
+          "Family Medicine",
+          "Family Doctor",
+          "Family Physician",
+          "Primary Care",
+          "GP Clinic",
+          "Check-up",
+          "Checkup",
+          "General Medicine",
+          "Polyclinic",
+          "Medical Check"
+        ],
+        "ar": [
+          "ممارس عام",
+          "طب عام",
+          "طبيب عام",
+          "طب الاسره",
+          "طب الأسرة",
+          "طب الاسرة",
+          "طب الأسره",
+          "طب اسره",
+          "طب اسرة",
+          "طبيب أسرة",
+          "طبيب اسره",
+          "طبيب أسره",
+          "طبيب اسرة",
+          "رعايه اوليه",
+          "رعايه أوليه",
+          "رعاية أولية",
+          "رعاية اولية",
+          "كشف عام",
+          "فحص شامل",
+          "فحص دوري",
+          "مستوصف",
+          "بوليكلينك"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "تعبان",
+          "مش مرتاح",
+          "كشف عادي",
+          "عايز اطمن",
+          "دور برد",
+          "سخونية خفيفة",
+          "إرهاق",
+          "مش عارف اروح لمين"
+        ],
+        "franco": [
+          "ta3ban",
+          "kashf",
+          "3ayez atamen",
+          "dor bard",
+          "mesh 3aref aro7 l meen"
+        ],
+        "en": [
+          "check up",
+          "not feeling well",
+          "tired",
+          "mild cold",
+          "general doctor"
+        ]
+      }
+    },
+    "Internal Medicine": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Internal Medicine",
+          "Internist",
+          "Internal Diseases",
+          "Internal Med",
+          "Hypertension",
+          "Blood Pressure",
+          "Infectious Diseases",
+          "Tropical Medicine",
+          "Fever Clinic",
+          "Chronic Diseases"
+        ],
+        "ar": [
+          "باطنه",
+          "باطنة",
+          "باطنية",
+          "باطنيه",
+          "امراض باطنة",
+          "أمراض باطنه",
+          "أمراض باطنة",
+          "امراض باطنه",
+          "الباطنه العامه",
+          "الباطنة العامة",
+          "ضغط الدم",
+          "حميات",
+          "أمراض متوطنه",
+          "امراض متوطنة",
+          "أمراض متوطنة",
+          "امراض متوطنه",
+          "امراض مزمنة",
+          "امراض مزمنه",
+          "أمراض مزمنة",
+          "أمراض مزمنه"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "سخونية بقالها كام يوم",
+          "ضغطي عالي",
+          "ضغطي واطي",
+          "جسمي مكسر",
+          "خسيت من غير سبب",
+          "تعب عام"
+        ],
+        "franco": [
+          "da8ty 3aly",
+          "sokhoneya",
+          "gesmy mkasar"
+        ],
+        "en": [
+          "high blood pressure",
+          "fever for days",
+          "weight loss",
+          "general body pain"
+        ]
+      }
+    },
+    "Cardiology": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Cardiology",
+          "Cardiologist",
+          "Cardiac",
+          "Cardio",
+          "Heart",
+          "Echocardiography",
+          "Echo",
+          "ECG",
+          "EKG",
+          "Holter",
+          "Cardiovascular",
+          "Catheterization",
+          "Vascular"
+        ],
+        "ar": [
+          "قلب",
+          "القلب",
+          "امراض القلب",
+          "أمراض القلب",
+          "قلب واوعية دموية",
+          "قلب واوعيه دمويه",
+          "قلب وأوعيه دمويه",
+          "قلب وأوعية دموية",
+          "رسم قلب",
+          "إيكو",
+          "ايكو",
+          "هولتر",
+          "قسطره",
+          "قسطرة",
+          "اوعية دموية",
+          "اوعيه دمويه",
+          "أوعيه دمويه",
+          "أوعية دموية"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "قلبي بيدق جامد",
+          "خفقان",
+          "نهجان",
+          "تعب في صدري خفيف",
+          "رجلي وارمة",
+          "ضغطي عالي"
+        ],
+        "franco": [
+          "alby bydo2",
+          "ne7gan",
+          "sadry ta3ban"
+        ],
+        "en": [
+          "palpitations",
+          "heart racing",
+          "chest discomfort",
+          "short of breath on effort",
+          "swollen legs"
+        ]
+      }
+    },
+    "Dermatology": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Dermatology",
+          "Dermatologist",
+          "Derma",
+          "Skin",
+          "Venereology",
+          "Cosmetic Dermatology",
+          "Laser",
+          "Hair Loss",
+          "Acne"
+        ],
+        "ar": [
+          "جلديه",
+          "جلدية",
+          "جلد",
+          "الأمراض الجلدية",
+          "الامراض الجلديه",
+          "الأمراض الجلديه",
+          "الامراض الجلدية",
+          "جلديه وتناسليه",
+          "جلدية وتناسلية",
+          "تجميل الجلد",
+          "ليزر",
+          "تساقط الشعر",
+          "حب الشباب"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "حكة",
+          "هرش",
+          "طفح",
+          "حبوب في وشي",
+          "شعري بيقع",
+          "إكزيما",
+          "حساسية جلد",
+          "بقع"
+        ],
+        "franco": [
+          "7aka",
+          "harsh",
+          "7obob",
+          "sha3ry byo2a3"
+        ],
+        "en": [
+          "rash",
+          "itching",
+          "acne",
+          "hair loss",
+          "eczema",
+          "mole"
+        ]
+      }
+    },
+    "Orthopedics": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Orthopedic",
+          "Orthopaedic",
+          "Orthopedics",
+          "Bone",
+          "Bones",
+          "Joint",
+          "Joints",
+          "Spine",
+          "Sports Injury",
+          "Sports Medicine",
+          "Fracture",
+          "Arthroscopy",
+          "Knee",
+          "Trauma"
+        ],
+        "ar": [
+          "عظام",
+          "العظام",
+          "جراحه العظام",
+          "جراحة العظام",
+          "مفاصل",
+          "المفاصل",
+          "عمود فقري",
+          "العمود الفقري",
+          "إصابات ملاعب",
+          "اصابات ملاعب",
+          "كسور",
+          "مناظير مفاصل",
+          "ركبة",
+          "ركبه"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "ركبتي بتوجعني",
+          "ضهري",
+          "رقبتي",
+          "كتفي",
+          "وقعت",
+          "التويت",
+          "مفصل",
+          "غضروف"
+        ],
+        "franco": [
+          "rokbty",
+          "dahry",
+          "ra2abty",
+          "we2e3t",
+          "ghodrof"
+        ],
+        "en": [
+          "knee pain",
+          "back pain",
+          "neck pain",
+          "shoulder pain",
+          "sprain",
+          "fell"
+        ]
+      }
+    },
+    "Pediatrics": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Pediatric",
+          "Pediatrics",
+          "Paediatric",
+          "Pediatrician",
+          "Children",
+          "Child",
+          "Kids",
+          "Neonatal",
+          "Newborn",
+          "Infant",
+          "Baby",
+          "Vaccination"
+        ],
+        "ar": [
+          "اطفال",
+          "أطفال",
+          "طب الأطفال",
+          "طب الاطفال",
+          "طفل",
+          "حديثي الولادة",
+          "حديثي الولاده",
+          "حديثى الولادة",
+          "حديثى الولاده",
+          "رضع",
+          "رضيع",
+          "تطعيم",
+          "تطعيمات",
+          "حضانات"
+        ]
+      },
+      "exclude_if_contains": [
+        "أنابيب",
+        "انابيب"
+      ],
+      "patient_words": {
+        "ar": [
+          "ابني",
+          "بنتي",
+          "البيبي",
+          "العيل",
+          "ابني سخن",
+          "ابني بيكح",
+          "مش بيرضع"
+        ],
+        "franco": [
+          "ebny",
+          "benty",
+          "el baby",
+          "ebny so5n"
+        ],
+        "en": [
+          "my son",
+          "my daughter",
+          "my baby",
+          "child fever",
+          "vaccines"
+        ]
+      }
+    },
+    "Obstetrics and Gynecology": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Gynecology",
+          "Gynaecology",
+          "Gynecologist",
+          "Obstetrics",
+          "Obstetrician",
+          "OB/GYN",
+          "OBGYN",
+          "Women Health",
+          "Womens Health",
+          "Pregnancy",
+          "Prenatal",
+          "Fertility",
+          "IVF",
+          "Maternity"
+        ],
+        "ar": [
+          "نساء وتوليد",
+          "نسا وتوليد",
+          "امراض نساء",
+          "أمراض نساء",
+          "امراض نسا",
+          "نساء",
+          "توليد",
+          "متابعه حمل",
+          "متابعة حمل",
+          "خصوبه",
+          "خصوبة",
+          "حقن مجهري",
+          "أطفال أنابيب",
+          "اطفال انابيب",
+          "صحة المراة",
+          "صحه المرأه",
+          "صحه المراه",
+          "صحة المرأة"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "حامل",
+          "الدورة",
+          "الدوره",
+          "تأخير حمل",
+          "ألم في الحوض",
+          "إفرازات",
+          "تنظيم أسرة"
+        ],
+        "franco": [
+          "7amel",
+          "el dawra",
+          "ta25eer 7aml"
+        ],
+        "en": [
+          "pregnant",
+          "period problems",
+          "pelvic pain",
+          "family planning"
+        ]
+      }
+    },
+    "ENT (Ear, Nose and Throat)": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Otolaryngology",
+          "Otorhinolaryngology",
+          "Ear Nose",
+          "Nose and Throat",
+          "Throat",
+          "Sinus",
+          "Hearing",
+          "Audiology",
+          "Tonsil",
+          "Otology",
+          "Rhinology"
+        ],
+        "ar": [
+          "انف واذن",
+          "أنف وأذن",
+          "انف واذن وحنجره",
+          "أنف وأذن وحنجرة",
+          "أنف وأذن وحنجره",
+          "انف واذن وحنجرة",
+          "حنجره",
+          "حنجرة",
+          "جيوب أنفيه",
+          "جيوب انفيه",
+          "جيوب أنفية",
+          "جيوب انفية",
+          "سمعيات",
+          "السمع",
+          "لوز",
+          "اللوز"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "ودني بتوجعني",
+          "زوري",
+          "سمعي ضعيف",
+          "مناخيري",
+          "جيوب",
+          "شخير",
+          "صوتي راح"
+        ],
+        "franco": [
+          "wedny",
+          "zory",
+          "sam3y",
+          "manakhery"
+        ],
+        "en": [
+          "ear pain",
+          "sore throat",
+          "sinusitis",
+          "hearing loss",
+          "snoring"
+        ]
+      }
+    },
+    "Ophthalmology": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Ophthalmology",
+          "Ophthalmologist",
+          "Eye",
+          "Eyes",
+          "Optometry",
+          "Retina",
+          "Cornea",
+          "LASIK",
+          "Cataract",
+          "Glaucoma"
+        ],
+        "ar": [
+          "عيون",
+          "رمد",
+          "طب العيون",
+          "جراحة العيون",
+          "جراحه العيون",
+          "شبكية",
+          "شبكيه",
+          "قرنيه",
+          "قرنية",
+          "ليزك",
+          "مياه بيضاء",
+          "مياه زرقاء",
+          "تصحيح النظر"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "عيني بتوجعني",
+          "عيني حمرا",
+          "نظري ضعف",
+          "مش شايف كويس",
+          "نضارة"
+        ],
+        "franco": [
+          "3eny",
+          "nazary",
+          "mesh shayef"
+        ],
+        "en": [
+          "blurry vision",
+          "red eye",
+          "eye pain",
+          "glasses"
+        ]
+      }
+    },
+    "Dentistry": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Dental",
+          "Dentist",
+          "Dentistry",
+          "Teeth",
+          "Tooth",
+          "Orthodontic",
+          "Orthodontics",
+          "Oral Health",
+          "Dental Implant",
+          "Braces",
+          "Endodontic",
+          "Root Canal"
+        ],
+        "ar": [
+          "أسنان",
+          "اسنان",
+          "طب الاسنان",
+          "طب الأسنان",
+          "طبيب أسنان",
+          "طبيب اسنان",
+          "تقويم",
+          "تقويم أسنان",
+          "تقويم اسنان",
+          "زراعة اسنان",
+          "زراعة أسنان",
+          "زراعه أسنان",
+          "زراعه اسنان",
+          "حشو عصب",
+          "تركيبات",
+          "لثة",
+          "لثه"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "ضرسي",
+          "سناني بتوجعني",
+          "لثتي بتنزف",
+          "تنضيف سنان",
+          "سنة مكسورة"
+        ],
+        "franco": [
+          "dersy",
+          "snany",
+          "lesa"
+        ],
+        "en": [
+          "toothache",
+          "bleeding gums",
+          "braces",
+          "cleaning",
+          "broken tooth"
+        ]
+      }
+    },
+    "Neurology": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Neurology",
+          "Neurologist",
+          "Neuro",
+          "Brain",
+          "Nerves",
+          "Nervous System",
+          "Epilepsy",
+          "Migraine",
+          "Headache Clinic",
+          "EEG",
+          "EMG",
+          "Neurosurgery"
+        ],
+        "ar": [
+          "مخ وأعصاب",
+          "مخ واعصاب",
+          "أعصاب",
+          "اعصاب",
+          "المخ والاعصاب",
+          "المخ والأعصاب",
+          "رسم مخ",
+          "رسم أعصاب",
+          "رسم اعصاب",
+          "صرع",
+          "جراحه المخ",
+          "جراحة المخ"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "صداع على طول",
+          "تنميل",
+          "رعشة",
+          "نسيان",
+          "كهربا في إيدي",
+          "تشنجات"
+        ],
+        "franco": [
+          "soda3",
+          "tanmeel",
+          "ra3sha"
+        ],
+        "en": [
+          "migraine",
+          "numbness",
+          "tingling",
+          "tremor",
+          "memory problems"
+        ]
+      }
+    },
+    "Psychiatry": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Psychiatry",
+          "Psychiatrist",
+          "Mental Health",
+          "Psychology",
+          "Psychologist",
+          "Psychotherapy",
+          "Counseling",
+          "Counselling",
+          "Addiction",
+          "Behavioral"
+        ],
+        "ar": [
+          "نفسيه",
+          "نفسية",
+          "طب نفسي",
+          "الطب النفسي",
+          "صحة نفسية",
+          "صحه نفسيه",
+          "علاج نفسي",
+          "أخصائي نفسي",
+          "اخصائي نفسي",
+          "ادمان",
+          "إدمان",
+          "علاج الإدمان",
+          "علاج الادمان",
+          "استشارات نفسيه",
+          "استشارات نفسية"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "مخنوق",
+          "قلق",
+          "اكتئاب",
+          "مش عارف أنام",
+          "توتر",
+          "نوبات هلع"
+        ],
+        "franco": [
+          "ma5no2",
+          "2ala2",
+          "ekte2ab",
+          "mesh 3aref anam"
+        ],
+        "en": [
+          "anxiety",
+          "depression",
+          "can't sleep",
+          "stress",
+          "panic attacks"
+        ]
+      }
+    },
+    "Urology": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Urology",
+          "Urologist",
+          "Urinary",
+          "Prostate",
+          "Kidney Stones",
+          "Andrology",
+          "Male Infertility"
+        ],
+        "ar": [
+          "مسالك",
+          "مسالك بولية",
+          "مسالك بوليه",
+          "جراحة المسالك",
+          "جراحه المسالك",
+          "بروستاتا",
+          "حصوات",
+          "حصوة",
+          "حصوه",
+          "ذكوره",
+          "ذكورة",
+          "أمراض ذكوره",
+          "امراض ذكورة",
+          "أمراض ذكورة",
+          "امراض ذكوره"
+        ]
+      },
+      "exclude_if_contains": [
+        "Neuro",
+        "نيورو",
+        "مخ وأعصاب",
+        "مخ واعصاب"
+      ],
+      "patient_words": {
+        "ar": [
+          "حرقان في البول",
+          "بول بدم",
+          "حصوة",
+          "بدخل الحمام كتير"
+        ],
+        "franco": [
+          "7or2an",
+          "7asswa",
+          "bol"
+        ],
+        "en": [
+          "burning urination",
+          "blood in urine",
+          "kidney stone",
+          "prostate"
+        ]
+      }
+    },
+    "Gastroenterology": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Gastroenterology",
+          "Gastroenterologist",
+          "Gastro",
+          "Digestive",
+          "Hepatology",
+          "Endoscopy",
+          "Colonoscopy",
+          "Stomach",
+          "Colon"
+        ],
+        "ar": [
+          "جهاز هضمي",
+          "الجهاز الهضمي",
+          "باطنه وجهاز هضمي",
+          "باطنة وجهاز هضمي",
+          "كبد",
+          "الكبد",
+          "امراض الكبد",
+          "أمراض الكبد",
+          "مناظير الجهاز الهضمي",
+          "منظار معدة",
+          "منظار معده",
+          "منظار قولون",
+          "قولون",
+          "معده",
+          "معدة"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "مغص",
+          "معدتي",
+          "حموضة",
+          "ترجيع",
+          "إسهال",
+          "إمساك",
+          "انتفاخ"
+        ],
+        "franco": [
+          "maghas",
+          "ma3dety",
+          "7omoda",
+          "targee3",
+          "es-haal"
+        ],
+        "en": [
+          "stomach pain",
+          "heartburn",
+          "vomiting",
+          "diarrhea",
+          "constipation",
+          "bloating"
+        ]
+      }
+    },
+    "Pulmonology (Chest)": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Pulmonology",
+          "Pulmonologist",
+          "Chest",
+          "Respiratory",
+          "Lung",
+          "Lungs",
+          "Asthma",
+          "Allergy and Asthma",
+          "Sleep Apnea",
+          "Spirometry"
+        ],
+        "ar": [
+          "صدر",
+          "الصدر",
+          "امراض صدريه",
+          "امراض صدرية",
+          "أمراض صدرية",
+          "أمراض صدريه",
+          "صدر وحساسيه",
+          "صدر وحساسية",
+          "جهاز تنفسي",
+          "رئة",
+          "رئه",
+          "ربو",
+          "حساسية صدر",
+          "حساسيه صدر",
+          "وظائف تنفس"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "كحة بقالها كتير",
+          "صفير في صدري",
+          "ضيق تنفس",
+          "ربو",
+          "بلغم"
+        ],
+        "franco": [
+          "ko7a",
+          "safeer",
+          "balgham"
+        ],
+        "en": [
+          "long cough",
+          "wheezing",
+          "asthma",
+          "shortness of breath"
+        ]
+      }
+    },
+    "Endocrinology and Diabetes": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Endocrinology",
+          "Endocrinologist",
+          "Diabetes",
+          "Diabetic",
+          "Thyroid",
+          "Hormones",
+          "Obesity",
+          "Metabolism",
+          "Nutrition Clinic"
+        ],
+        "ar": [
+          "سكر",
+          "السكر",
+          "مرض السكر",
+          "سكري",
+          "غدد صماء",
+          "الغدد الصماء",
+          "غدد",
+          "غده درقيه",
+          "غدة درقية",
+          "هرمونات",
+          "سمنه",
+          "سمنة",
+          "تغذيه علاجيه",
+          "تغذية علاجية"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "السكر عالي",
+          "الغدة",
+          "وزني زاد",
+          "هرمونات"
+        ],
+        "franco": [
+          "el sokar",
+          "el ghodda",
+          "wazny zad"
+        ],
+        "en": [
+          "high sugar",
+          "thyroid",
+          "hormones",
+          "obesity"
+        ]
+      }
+    },
+    "Nephrology": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Nephrology",
+          "Nephrologist",
+          "Kidney",
+          "Renal",
+          "Dialysis",
+          "Hemodialysis"
+        ],
+        "ar": [
+          "الكلي",
+          "الكلى",
+          "أمراض الكلي",
+          "امراض الكلي",
+          "أمراض الكلى",
+          "امراض الكلى",
+          "غسيل كلوي",
+          "غسيل كلى",
+          "غسيل كلي",
+          "الغسيل الكلوي"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "كليتي",
+          "غسيل",
+          "وظائف الكلى عالية"
+        ],
+        "franco": [
+          "kelyety",
+          "ghaseel"
+        ],
+        "en": [
+          "kidney disease",
+          "dialysis",
+          "kidney function"
+        ]
+      }
+    },
+    "General Surgery": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "General Surgery",
+          "General Surgeon",
+          "Laparoscopic Surgery",
+          "Hernia",
+          "Bariatric",
+          "Gallbladder",
+          "Appendix"
+        ],
+        "ar": [
+          "جراحه عامه",
+          "جراحة عامة",
+          "جراح عام",
+          "مناظير جراحيه",
+          "مناظير جراحية",
+          "فتق",
+          "جراحة السمنة",
+          "جراحه السمنه",
+          "مراره",
+          "مرارة",
+          "زائدة",
+          "زائده",
+          "زايده"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "فتق",
+          "كيس",
+          "ورم صغير",
+          "جرح محتاج غيار",
+          "المرارة",
+          "الزايدة"
+        ],
+        "franco": [
+          "fat2",
+          "kees",
+          "el marara"
+        ],
+        "en": [
+          "hernia",
+          "lump",
+          "gallbladder",
+          "wound care"
+        ]
+      }
+    },
+    "Physiotherapy": {
+      "provider_type": "Clinic",
+      "search_keywords": {
+        "en": [
+          "Physiotherapy",
+          "Physical Therapy",
+          "Physiotherapist",
+          "Rehabilitation",
+          "Rehab",
+          "Physio",
+          "Chiropractic"
+        ],
+        "ar": [
+          "علاج طبيعي",
+          "العلاج الطبيعي",
+          "تاهيل",
+          "تأهيل",
+          "اعادة تاهيل",
+          "إعاده تأهيل",
+          "إعادة تأهيل",
+          "اعاده تاهيل",
+          "علاج طبيعى",
+          "تاهيل حركي",
+          "تأهيل حركي"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "جلسات علاج طبيعي",
+          "تأهيل بعد عملية",
+          "ضهري بقاله كتير"
+        ],
+        "franco": [
+          "3elag tabe3y",
+          "galasat"
+        ],
+        "en": [
+          "rehab after surgery",
+          "physio sessions",
+          "posture"
+        ]
+      }
+    },
+    "Laboratory Tests": {
+      "provider_type": "Lab",
+      "search_keywords": {
+        "en": [
+          "Laboratory",
+          "Laboratories",
+          "Lab Tests",
+          "Medical Lab",
+          "Analysis",
+          "Blood Test",
+          "Blood Tests",
+          "CBC",
+          "Complete Blood Count",
+          "Blood Sugar",
+          "HbA1c",
+          "Cholesterol",
+          "Lipid Profile",
+          "Liver Function",
+          "Kidney Function",
+          "Thyroid Function",
+          "Urine Analysis",
+          "Stool Analysis",
+          "PCR",
+          "Hormone Tests",
+          "Vitamin D",
+          "Pathology"
+        ],
+        "ar": [
+          "تحاليل",
+          "تحليل",
+          "معمل تحاليل",
+          "معامل تحاليل",
+          "تحاليل طبية",
+          "تحاليل طبيه",
+          "صوره دم",
+          "صورة دم",
+          "تحليل دم",
+          "سكر صايم",
+          "سكر تراكمي",
+          "كوليسترول",
+          "دهون",
+          "وظائف كبد",
+          "وظائف كلى",
+          "وظائف كلي",
+          "غده درقيه",
+          "غدة درقية",
+          "تحليل بول",
+          "تحليل براز",
+          "فيتامين د",
+          "باثولوجي"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "عايز أعمل تحليل",
+          "صورة دم",
+          "تحليل سكر",
+          "الدكتور طلب تحاليل"
+        ],
+        "franco": [
+          "ta7leel",
+          "soret dam",
+          "ta7leel sokar"
+        ],
+        "en": [
+          "blood test",
+          "lab test",
+          "CBC",
+          "sugar test"
+        ]
+      }
+    },
+    "Radiology and Imaging": {
+      "provider_type": "Lab",
+      "search_keywords": {
+        "en": [
+          "Radiology",
+          "Imaging",
+          "Scan",
+          "Scans",
+          "X-ray",
+          "Xray",
+          "MRI",
+          "CT Scan",
+          "Computed Tomography",
+          "Ultrasound",
+          "Sonar",
+          "Doppler",
+          "Mammogram",
+          "Mammography",
+          "Panorama",
+          "DEXA",
+          "Bone Density"
+        ],
+        "ar": [
+          "اشعه",
+          "أشعة",
+          "اشعة",
+          "أشعه",
+          "مركز اشعة",
+          "مركز أشعة",
+          "مركز اشعه",
+          "مركز أشعه",
+          "اشعة عادية",
+          "أشعه عاديه",
+          "أشعة عادية",
+          "اشعه عاديه",
+          "رنين",
+          "رنين مغناطيسي",
+          "اشعة مقطعية",
+          "أشعه مقطعيه",
+          "أشعة مقطعية",
+          "اشعه مقطعيه",
+          "مقطعية",
+          "مقطعيه",
+          "سونار",
+          "موجات صوتيه",
+          "موجات صوتية",
+          "دوبلر",
+          "ماموجرام",
+          "بانوراما",
+          "هشاشه عظام",
+          "هشاشة عظام"
+        ]
+      },
+      "exclude_if_contains": [],
+      "patient_words": {
+        "ar": [
+          "عايز أعمل أشعة",
+          "رنين على ضهري",
+          "سونار على البطن",
+          "الدكتور طلب أشعة"
+        ],
+        "franco": [
+          "ashe3a",
+          "raneen",
+          "sonar"
+        ],
+        "en": [
+          "x-ray",
+          "MRI",
+          "CT scan",
+          "ultrasound"
+        ]
+      }
+    }
+  }
+}

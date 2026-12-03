@@ -22,5 +22,13 @@ namespace MedLink.Application.Interfaces.Common
         Task<string> ExtractKeywordAsync(
             string medicalContext,
             CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Calls Gemini API with a custom system prompt and user message, returns raw JSON response
+        /// </summary>
+        Task<string> CallGeminiWithPromptAsync(
+            string systemPrompt,
+            string userMessage,
+            CancellationToken cancellationToken = default);
     }
 }

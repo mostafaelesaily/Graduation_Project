@@ -41,6 +41,14 @@ function GlobeIcon({ className = 'h-4 w-4' }) {
   );
 }
 
+function StarIcon({ filled = false, className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+    </svg>
+  );
+}
+
 const LANGUAGE_OPTIONS = ['English', 'Arabic'];
 
 /**
@@ -55,10 +63,15 @@ export default function PatientProfilePage() {
   const [form, setForm] = useState({ userName: '', phoneNumber: '', preferredLanguage: '' });
   const [editModal, setEditModal] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [reviewsError, setReviewsError] = useState('');
   const [modalError, setModalError] = useState('');
   const [success, setSuccess] = useState('');
+  const [reviews, setReviews] = useState([]);
+  const [reviewsPage, setReviewsPage] = useState(1);
+  const [totalReviewPages, setTotalReviewPages] = useState(1);
 
   const apiError = (err, fallback) =>
     err.response
@@ -82,6 +95,23 @@ export default function PatientProfilePage() {
       }
     })();
   }, [router]);
+
+  useEffect(() => {
+    if (!localStorage.getItem('token')) return;
+
+    (async () => {
+      setReviewsLoading(true);
+      try {
+        const { data } = await API.get(`/Review/MyReviews?pageNumber=${reviewsPage}&pageSize=5`);
+        setReviews(data.items || data.data || []);
+        setTotalReviewPages(data.totalPages || Math.ceil((data.totalCount || 0) / 5) || 1);
+      } catch (err) {
+        setReviewsError(apiError(err, 'Could not load your reviews'));
+      } finally {
+        setReviewsLoading(false);
+      }
+    })();
+  }, [reviewsPage]);
 
   const openEdit = () => {
     setForm({
@@ -205,6 +235,138 @@ export default function PatientProfilePage() {
                   <p className="font-semibold">{profile.preferredLanguage || '-'}</p>
                 </div>
               </div>
+            </div>
+
+            {/* My Reviews */}
+            <div className="rounded-2xl bg-white p-6 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900">My Reviews</h2>
+
+              {reviewsLoading && (
+                <p className="mt-4 text-center text-sm text-slate-400">Loading reviews...</p>
+              )}
+
+              {reviewsError && (
+                <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                  {reviewsError}
+                </p>
+              )}
+
+              {!reviewsLoading && reviews.length === 0 && (
+                <p className="mt-4 text-center text-sm text-slate-500">
+                  You haven't reviewed any providers yet.
+                </p>
+              )}
+
+              {reviews.length > 0 && (
+                <>
+                  <div className="mt-4 space-y-3">
+                    {reviews.map((review) => (
+                      <div key={review.id} className="rounded-lg border border-slate-100 bg-sky-50 p-4">
+                        {/* Provider Info */}
+                        <div className="mb-3">
+                          <p className="font-semibold text-slate-900">
+                            {review.providerName || review.provider?.userName || 'Unknown Provider'}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {review.specialization || review.provider?.specialization || 'Provider'}
+                          </p>
+                        </div>
+
+                        {/* Rating */}
+                        <div className="mb-3 flex items-center gap-1">
+                          {[...Array(5)].map((_, i) => (
+                            <StarIcon
+                              key={i}
+                              filled={i < (review.rating || 0)}
+                              className="h-4 w-4 text-amber-400"
+                            />
+                          ))}
+                          <span className="ml-1 text-xs font-semibold text-slate-600">
+                            {review.rating}/5
+                          </span>
+                        </div>
+
+                        {/* Comment */}
+                        {review.comment && (
+                          <p className="text-sm text-slate-700 leading-relaxed">{review.comment}</p>
+                        )}
+
+                        {/* Date */}
+                        <p className="mt-2 text-xs text-slate-500">
+                          {new Date(review.createdAt || review.creationDate).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Pagination */}
+                  {totalReviewPages > 1 && (
+                    <div className="mt-6 flex items-center justify-center gap-2">
+                      <button
+                        onClick={() => setReviewsPage(Math.max(1, reviewsPage - 1))}
+                        disabled={reviewsPage === 1}
+                        className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50"
+                      >
+                        ← Prev
+                      </button>
+
+                      <div className="flex gap-1">
+                        {[...Array(totalReviewPages)].map((_, i) => {
+                          const page = i + 1;
+                          const isActive = page === reviewsPage;
+                          const isNearCurrent = Math.abs(page - reviewsPage) <= 1;
+
+                          if (totalReviewPages <= 5 || isActive || isNearCurrent) {
+                            return (
+                              <button
+                                key={page}
+                                onClick={() => setReviewsPage(page)}
+                                className={`min-w-10 rounded-lg px-2 py-2 text-sm font-semibold transition ${
+                                  isActive
+                                    ? 'bg-blue-600 text-white'
+                                    : 'border border-slate-200 text-slate-600 hover:bg-slate-50'
+                                }`}
+                              >
+                                {page}
+                              </button>
+                            );
+                          }
+
+                          if (page === 2 && reviewsPage > 3) {
+                            return (
+                              <span key="dots-start" className="px-2 py-2 text-slate-400">
+                                ...
+                              </span>
+                            );
+                          }
+
+                          if (page === totalReviewPages - 1 && reviewsPage < totalReviewPages - 2) {
+                            return (
+                              <span key="dots-end" className="px-2 py-2 text-slate-400">
+                                ...
+                              </span>
+                            );
+                          }
+
+                          return null;
+                        })}
+                      </div>
+
+                      <button
+                        onClick={() => setReviewsPage(Math.min(totalReviewPages, reviewsPage + 1))}
+                        disabled={reviewsPage === totalReviewPages}
+                        className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50"
+                      >
+                        Next →
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           </>
         )}
