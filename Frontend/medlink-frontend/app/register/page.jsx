@@ -720,6 +720,7 @@ export default function RegisterPage() {
               <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider mb-3">Quick Links</h4>
               <ul className="space-y-2 text-xs text-gray-500">
                 <li><Link href="/landing" className="hover:text-teal-600 transition">Home</Link></li>
+                <li><Link href="/about" className="hover:text-teal-600 transition">About</Link></li>
                 <li><Link href="/login" className="hover:text-teal-600 transition">Log In</Link></li>
                 <li><Link href="/register" className="hover:text-teal-600 transition">Sign Up</Link></li>
               </ul>
@@ -1127,6 +1128,7 @@ export default function RegisterPage() {
             <h4 className="text-xs font-bold text-gray-900 uppercase tracking-wider mb-3">Quick Links</h4>
             <ul className="space-y-2 text-xs text-gray-500">
               <li><Link href="/landing" className="hover:text-teal-600 transition">Home</Link></li>
+              <li><Link href="/about" className="hover:text-teal-600 transition">About</Link></li>
               <li><Link href="/login" className="hover:text-teal-600 transition">Log In</Link></li>
               <li><Link href="/register" className="hover:text-teal-600 transition">Sign Up</Link></li>
             </ul>
