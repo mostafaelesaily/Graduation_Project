@@ -62,11 +62,11 @@ class AppRouter {
                 providerRepository: context.read<ProviderRepository>(),
               )..load(),
             ),
-            // Loaded when the Profile tab is opened.
+            // Home greets the patient by name, so it is loaded right away.
             BlocProvider(
               create: (context) => PatientProfileCubit(
                 repository: context.read<PatientProfileRepository>(),
-              ),
+              )..load(),
             ),
           ],
           child: const HomeScreen(),
