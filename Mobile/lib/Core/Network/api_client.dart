@@ -126,7 +126,7 @@ class ApiClient {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
         },
-        body: jsonEncode({'refreshToken': refreshToken}),
+        body: jsonEncode({'token': refreshToken}),
       );
 
       if (response.statusCode < 200 || response.statusCode >= 300) {

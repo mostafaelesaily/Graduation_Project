@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:medlink/Features/AiChatBot/Presentation/Cubit/chatbot_cubit.dart';
+import 'package:medlink/Features/AiChatBot/Presentation/Cubit/chatbot_state.dart';
 
 class ChatBotBottomSheet extends StatefulWidget {
   const ChatBotBottomSheet({super.key});
@@ -9,23 +14,17 @@ class ChatBotBottomSheet extends StatefulWidget {
 
 class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
   final TextEditingController _controller = TextEditingController();
-
   final ScrollController _scrollController = ScrollController();
 
-  final List<Map<String, dynamic>> messages = [
-    {'text': 'Hello! 👋 How can I help you today?', 'isUser': false},
-  ];
+  void _sendMessage() {
+    final text = _controller.text.trim();
 
-  // Add a message and scroll to the latest one.
-  void _addMessage(String text, bool isUser) {
-    setState(() {
-      messages.add({'text': text, 'isUser': isUser});
-    });
+    if (text.isEmpty) return;
 
-    _scrollToBottom();
+    _controller.clear();
+    context.read<ChatbotCubit>().sendMessage(text);
   }
 
-  // Automatically scroll to the last message.
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
@@ -38,22 +37,49 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
     });
   }
 
-  // Send user message.
-  void _sendMessage() {
-    final text = _controller.text.trim();
+  void _handleSuggestedAction(ChatMessage message) {
+    final action = message.suggestedAction;
 
-    if (text.isEmpty) return;
+    if (action == null || action.screen == null) return;
 
-    _controller.clear();
+    final screen = action.screen!;
 
-    _addMessage(text, true);
+    switch (screen) {
+      case 'patient.search':
+      case 'patient.ai_search':
+        final specialty = message.specialty;
 
-    // TODO: Send message to your AI backend.
+        Navigator.pop(context);
+
+        if (specialty != null && specialty.isNotEmpty) {
+          context.push('/search?q=${Uri.encodeComponent(specialty)}');
+        } else {
+          context.push('/search');
+        }
+        break;
+
+      case 'patient.appointments':
+        Navigator.pop(context);
+        context.go('/home');
+        break;
+
+      case 'patient.home':
+        Navigator.pop(context);
+        context.go('/home');
+        break;
+
+      case 'patient.profile':
+        Navigator.pop(context);
+        context.push('/patient/profile');
+        break;
+
+      default:
+        debugPrint('Unknown chatbot action: $screen');
+    }
   }
 
-  // Example of receiving an AI response.
-  void _receiveAiMessage(String response) {
-    _addMessage(response, false);
+  Future<void> _resetConversation() async {
+    await context.read<ChatbotCubit>().resetConversation();
   }
 
   @override
@@ -124,6 +150,17 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
                     ),
                   ),
 
+                  // Reset conversation
+                  BlocBuilder<ChatbotCubit, ChatbotState>(
+                    builder: (context, state) {
+                      return IconButton(
+                        tooltip: 'New conversation',
+                        onPressed: state.isLoading ? null : _resetConversation,
+                        icon: const Icon(Icons.refresh),
+                      );
+                    },
+                  ),
+
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
@@ -134,47 +171,48 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
 
             const Divider(height: 1),
 
-            // Chat messages
+            // Messages
             Expanded(
-              child: ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.all(16),
-                itemCount: messages.length,
-                itemBuilder: (context, index) {
-                  final message = messages[index];
+              child: BlocConsumer<ChatbotCubit, ChatbotState>(
+                listener: (context, state) {
+                  _scrollToBottom();
 
-                  final bool isUser = message['isUser'] as bool;
+                  if (state.errorMessage != null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(state.errorMessage!),
+                        backgroundColor: Colors.red.shade700,
+                      ),
+                    );
+                  }
+                },
+                builder: (context, state) {
+                  return ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.all(16),
+                    itemCount:
+                        state.messages.length + (state.isLoading ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      // Typing indicator
+                      if (index == state.messages.length) {
+                        return const _TypingIndicator();
+                      }
 
-                  return Align(
-                    alignment: isUser
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
-                    child: Container(
-                      constraints: BoxConstraints(
-                        maxWidth: MediaQuery.of(context).size.width * 0.75,
-                      ),
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: isUser
-                            ? const Color(0xFF1877D2)
-                            : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Text(
-                        message['text'] as String,
-                        style: TextStyle(
-                          color: isUser ? Colors.white : Colors.black87,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
+                      final message = state.messages[index];
+
+                      return _MessageBubble(
+                        message: message,
+                        onSuggestedAction: () {
+                          _handleSuggestedAction(message);
+                        },
+                      );
+                    },
                   );
                 },
               ),
             ),
 
-            // Message input
+            // Input field and send button
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
               child: Row(
@@ -183,6 +221,8 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
                     child: TextField(
                       controller: _controller,
                       textCapitalization: TextCapitalization.sentences,
+                      minLines: 1,
+                      maxLines: 4,
                       decoration: InputDecoration(
                         hintText: 'Ask anything...',
                         filled: true,
@@ -202,19 +242,192 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
 
                   const SizedBox(width: 10),
 
-                  CircleAvatar(
-                    backgroundColor: const Color(0xFF1877D2),
-                    child: IconButton(
-                      onPressed: _sendMessage,
-                      icon: const Icon(
-                        Icons.send_rounded,
-                        color: Colors.white,
-                        size: 19,
-                      ),
-                    ),
+                  BlocBuilder<ChatbotCubit, ChatbotState>(
+                    builder: (context, state) {
+                      return CircleAvatar(
+                        backgroundColor: state.isLoading
+                            ? Colors.grey
+                            : const Color(0xFF1877D2),
+                        child: IconButton(
+                          onPressed: state.isLoading ? null : _sendMessage,
+                          icon: const Icon(
+                            Icons.send_rounded,
+                            color: Colors.white,
+                            size: 19,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==================================================
+// MESSAGE BUBBLE
+// ==================================================
+
+class _MessageBubble extends StatelessWidget {
+  final ChatMessage message;
+  final VoidCallback onSuggestedAction;
+
+  const _MessageBubble({
+    required this.message,
+    required this.onSuggestedAction,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isUser = message.isUser;
+
+    return Align(
+      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+      child: Container(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.75,
+        ),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: isUser ? const Color(0xFF1877D2) : const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Message text
+            Text(
+              message.text,
+              textDirection: message.language == 'ar'
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              style: TextStyle(
+                color: isUser ? Colors.white : Colors.black87,
+                fontSize: 14,
+              ),
+            ),
+
+            // Disclaimer
+            if (message.disclaimer != null &&
+                message.disclaimer!.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                message.disclaimer!,
+                style: TextStyle(
+                  color: isUser ? Colors.white70 : Colors.black54,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+
+            // Urgency badge
+            if (message.urgency != null && message.urgency!.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              _UrgencyBadge(urgency: message.urgency!),
+            ],
+
+            // Suggested action button
+            if (!isUser && message.suggestedAction != null) ...[
+              const SizedBox(height: 10),
+              OutlinedButton(
+                onPressed: onSuggestedAction,
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF1877D2),
+                  side: const BorderSide(color: Color(0xFF1877D2)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  message.suggestedAction!.label ?? 'View suggested action',
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ==================================================
+// URGENCY BADGE
+// ==================================================
+
+class _UrgencyBadge extends StatelessWidget {
+  final String urgency;
+
+  const _UrgencyBadge({required this.urgency});
+
+  @override
+  Widget build(BuildContext context) {
+    final normalizedUrgency = urgency.toLowerCase();
+
+    final Color color;
+
+    if (normalizedUrgency == 'emergency') {
+      color = Colors.red;
+    } else if (normalizedUrgency == 'urgent') {
+      color = Colors.orange;
+    } else {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        urgency.toUpperCase(),
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+// ==================================================
+// TYPING INDICATOR
+// ==================================================
+
+class _TypingIndicator extends StatelessWidget {
+  const _TypingIndicator();
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF1F5F9),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            SizedBox(width: 10),
+            Text(
+              'MedLink AI is typing...',
+              style: TextStyle(color: Colors.black54, fontSize: 12),
             ),
           ],
         ),

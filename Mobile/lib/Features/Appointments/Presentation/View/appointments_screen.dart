@@ -16,21 +16,23 @@ import 'package:medlink/Features/ProviderProfile/Domain/Entites/provider_profile
 import 'package:url_launcher/url_launcher.dart';
 
 class AppointmentsScreen extends StatelessWidget {
-  const new({super.key});
+  final VoidCallback? onProfileTap;
+
+  const new({super.key, this.onProfileTap});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Container(
-        //   width: double.infinity,
-        //   padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 10.h),
-        //   decoration: const BoxDecoration(
-        //     color: Colors.white,
-        //     border: Border(bottom: BorderSide(color: ColorsManager.cardBorder)),
-        //   ),
-        //   child: const HomeHeader(title: 'Appointments'),
-        // ),
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 10.h),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            border: Border(bottom: BorderSide(color: ColorsManager.cardBorder)),
+          ),
+          child: HomeHeader(title: 'Appointments', onProfileTap: onProfileTap),
+        ),
         Expanded(
           child: Padding(
             padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 0),

@@ -8,6 +8,8 @@ import 'package:medlink/Core/Router/app_router.dart';
 import 'package:medlink/Core/Services/google_auth_service.dart';
 import 'package:medlink/Core/Services/location_service.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
+import 'package:medlink/Features/AiChatBot/Domain/Repos/chatbot_repository.dart';
+import 'package:medlink/Features/AiChatBot/Presentation/Cubit/chatbot_cubit.dart';
 
 import 'package:medlink/Features/Appointments/Domain/Repos/appointments_repository.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
@@ -70,6 +72,9 @@ class MainApp extends StatelessWidget {
           RepositoryProvider<GoogleAuthService>.value(
             value: dependencies.googleAuthService,
           ),
+          RepositoryProvider<ChatbotRepository>.value(
+            value: dependencies.chatbotRepository,
+          ),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -103,6 +108,10 @@ class MainApp extends StatelessWidget {
               create: (context) => SearchCubit(
                 searchRepository: context.read<SearchRepository>(),
               ),
+            ),
+            BlocProvider(
+              create: (context) =>
+                  ChatbotCubit(repository: context.read<ChatbotRepository>()),
             ),
           ],
           child: MaterialApp.router(

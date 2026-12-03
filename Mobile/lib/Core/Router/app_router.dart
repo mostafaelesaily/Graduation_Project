@@ -20,7 +20,7 @@ import 'package:medlink/Features/ProviderProfile/Presentation/View/provider_prof
 
 class AppRouter {
   static final GoRouter router = GoRouter(
-    initialLocation: '/home',
+    initialLocation: '/onboarding',
     routes: [
       GoRoute(
         path: '/onboarding',
@@ -62,11 +62,11 @@ class AppRouter {
                 providerRepository: context.read<ProviderRepository>(),
               )..load(),
             ),
-            // Loaded when the Profile tab is opened.
+            // Home greets the patient by name, so it is loaded right away.
             BlocProvider(
               create: (context) => PatientProfileCubit(
                 repository: context.read<PatientProfileRepository>(),
-              ),
+              )..load(),
             ),
           ],
           child: const HomeScreen(),
