@@ -22,9 +22,7 @@ import 'package:medlink/Features/PatientProfile/Presentation/View/profile_tab.da
 import 'package:medlink/Features/Search/Presentation/View/search_tab.dart';
 
 class HomeScreen extends StatefulWidget {
-  final String userName;
-
-  const HomeScreen({super.key, this.userName = 'Sarah'});
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -66,15 +64,17 @@ class _HomeScreenState extends State<HomeScreen> {
         bottom: false,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 8, left: 8, right: 8),
-              child: HomeHeader(
-                hasUnreadNotifications: true,
-                onProfileTap: () => _openTab(_profileIndex),
+            // The Appointments tab has its own header.
+            if (_currentIndex != _appointmentsIndex) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 8, left: 8, right: 8),
+                child: HomeHeader(
+                  hasUnreadNotifications: true,
+                  onProfileTap: () => _openTab(_profileIndex),
+                ),
               ),
-            ),
-
-            SizedBox(height: 20.h),
+              SizedBox(height: 20.h),
+            ],
 
             Expanded(
               child: IndexedStack(
@@ -84,7 +84,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const _ComingSoonTab(title: 'Search'),
 
-                  const AppointmentsScreen(),
+                  AppointmentsScreen(
+                    onProfileTap: () => _openTab(_profileIndex),
+                  ),
 
                   const _ComingSoonTab(title: 'Records'),
 
@@ -153,7 +155,9 @@ class _HomeScreenState extends State<HomeScreen> {
         // Normal Home screen.
         if (state.status == HomeStatus.home) {
           return HomeTab(
-            userName: widget.userName,
+            userName: context.select<PatientProfileCubit, String>(
+              (cubit) => cubit.state.profile?.userName ?? '',
+            ),
             onViewAllAppointments: () {
               context.read<AppointmentsCubit>().changeFilter(
                 AppointmentFilter.upcoming,

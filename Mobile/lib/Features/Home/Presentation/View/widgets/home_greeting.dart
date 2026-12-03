@@ -16,9 +16,9 @@ class HomeGreeting extends StatelessWidget {
 
   String get _greeting {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning,';
-    if (hour < 17) return 'Good afternoon,';
-    return 'Good evening,';
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
   }
 
   @override
@@ -41,7 +41,8 @@ class HomeGreeting extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '$_greeting\n$userName',
+                // No name until the profile is loaded.
+                userName.isEmpty ? _greeting : '$_greeting,\n$userName',
                 style: TextStyle(
                   color: ColorsManager.textDark,
                   fontSize: 28.sp,
