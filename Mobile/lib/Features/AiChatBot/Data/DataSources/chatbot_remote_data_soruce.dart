@@ -37,7 +37,9 @@ class ChatbotRemoteDataSource {
 
     final response = await client.post(path, requiresAuth: true);
 
-    if (response.statusCode != 200 && response.statusCode != 201) {
+    if (response.statusCode != 200 &&
+        response.statusCode != 201 &&
+        response.statusCode != 204) {
       throw Exception('Reset conversation failed: ${response.body}');
     }
   }

@@ -57,7 +57,6 @@ class ChatbotCubit extends Cubit<ChatbotState> {
         ),
       );
     } catch (e) {
-      print('CHATBOT ERROR: $e');
       emit(
         state.copyWith(
           isLoading: false,

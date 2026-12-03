@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:medlink/Features/AiChatBot/Presentation/Cubit/chatbot_cubit.dart';
 import 'package:medlink/Features/AiChatBot/Presentation/Cubit/chatbot_state.dart';
+import 'package:medlink/Features/AiChatBot/Presentation/Widgets/speech_recognition.dart';
 
 class ChatBotBottomSheet extends StatefulWidget {
   const ChatBotBottomSheet({super.key});
@@ -16,12 +18,37 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
+  bool _isListening = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Rebuild the input row whenever the text changes.
+    _controller.addListener(_onTextChanged);
+  }
+
+  void _onTextChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _onListeningChanged(bool listening) {
+    if (!mounted) return;
+
+    setState(() {
+      _isListening = listening;
+    });
+  }
+
   void _sendMessage() {
     final text = _controller.text.trim();
 
     if (text.isEmpty) return;
 
     _controller.clear();
+
     context.read<ChatbotCubit>().sendMessage(text);
   }
 
@@ -59,10 +86,6 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
         break;
 
       case 'patient.appointments':
-        Navigator.pop(context);
-        context.go('/home');
-        break;
-
       case 'patient.home':
         Navigator.pop(context);
         context.go('/home');
@@ -84,6 +107,7 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
 
   @override
   void dispose() {
+    _controller.removeListener(_onTextChanged);
     _controller.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -106,6 +130,7 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
           children: [
             // Drag handle
             const SizedBox(height: 12),
+
             Container(
               width: 40,
               height: 4,
@@ -129,6 +154,7 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
                       height: 42,
                     ),
                   ),
+
                   const SizedBox(width: 12),
 
                   const Expanded(
@@ -161,6 +187,7 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
                     },
                   ),
 
+                  // Close chatbot
                   IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(Icons.close),
@@ -212,11 +239,12 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
               ),
             ),
 
-            // Input field and send button
+            // Input field and action button
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
               child: Row(
                 children: [
+                  // Text input
                   Expanded(
                     child: TextField(
                       controller: _controller,
@@ -224,7 +252,9 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
                       minLines: 1,
                       maxLines: 4,
                       decoration: InputDecoration(
-                        hintText: 'Ask anything...',
+                        hintText: _isListening
+                            ? 'Listening...'
+                            : 'Ask anything...',
                         filled: true,
                         fillColor: const Color(0xFFF1F5F9),
                         border: OutlineInputBorder(
@@ -242,20 +272,31 @@ class _ChatBotBottomSheetState extends State<ChatBotBottomSheet> {
 
                   const SizedBox(width: 10),
 
+                  // Microphone / Send button
                   BlocBuilder<ChatbotCubit, ChatbotState>(
                     builder: (context, state) {
+                      final hasText = _controller.text.trim().isNotEmpty;
+
                       return CircleAvatar(
                         backgroundColor: state.isLoading
                             ? Colors.grey
                             : const Color(0xFF1877D2),
-                        child: IconButton(
-                          onPressed: state.isLoading ? null : _sendMessage,
-                          icon: const Icon(
-                            Icons.send_rounded,
-                            color: Colors.white,
-                            size: 19,
-                          ),
-                        ),
+                        child: hasText
+                            ? IconButton(
+                                tooltip: 'Send message',
+                                onPressed: state.isLoading
+                                    ? null
+                                    : _sendMessage,
+                                icon: const Icon(
+                                  Icons.send_rounded,
+                                  color: Colors.white,
+                                  size: 19,
+                                ),
+                              )
+                            : SpeechRecognition(
+                                controller: _controller,
+                                onListeningChanged: _onListeningChanged,
+                              ),
                       );
                     },
                   ),
@@ -332,7 +373,7 @@ class _MessageBubble extends StatelessWidget {
               _UrgencyBadge(urgency: message.urgency!),
             ],
 
-            // Suggested action button
+            // Suggested action
             if (!isUser && message.suggestedAction != null) ...[
               const SizedBox(height: 10),
               OutlinedButton(
