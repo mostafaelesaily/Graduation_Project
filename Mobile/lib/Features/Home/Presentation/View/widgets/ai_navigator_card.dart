@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
 import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 import 'package:medlink/Features/Home/Presentation/Cubit/home_state.dart';
@@ -41,10 +42,7 @@ class _AiNavigatorCardState extends State<AiNavigatorCard> {
       );
     }
     if (_aiEnabled) {
-      context.read<HomeCubit>().changeHomeStatus(
-        status: HomeStatus.aiSearch,
-        searchQuery: _controller.text.trim(),
-      );
+      context.pushNamed('aiSearch', extra: text);
     }
   }
 

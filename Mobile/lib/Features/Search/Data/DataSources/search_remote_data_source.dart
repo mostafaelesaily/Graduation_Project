@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:medlink/Core/Network/api_client.dart';
+import 'package:medlink/Features/ProviderProfile/Data/models/provider_profile_model.dart';
 import 'package:medlink/Features/Search/Data/Models/search_item_model.dart';
 import 'package:medlink/Features/Search/Data/Models/search_result_model.dart';
+import 'package:medlink/Features/Search/Domain/Entities/ai_search_result.dart';
 
 class SearchRemoteDataSource {
   final ApiClient client;
@@ -55,5 +57,53 @@ class SearchRemoteDataSource {
     );
 
     return [...databaseItems, ...externalItems];
+  }
+
+  /// The backend turns the description into keywords and then searches.
+  Future<AiSearchResult> aiSearch(
+    String description,
+    double latitude,
+    double longitude,
+    int radiusInMeters,
+  ) async {
+    const path = '/api/Search/AISearch';
+
+    final response = await client.post(
+      path,
+      body: {
+        'description': description,
+        'latitude': latitude,
+        'longitude': longitude,
+        'radiusInMeters': radiusInMeters,
+        'pageNumber': 1,
+        'pageSize': 10,
+      },
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('AI search failed: ${response.body}');
+    }
+
+    final decoded = jsonDecode(response.body);
+    final metadata = decoded['metadata'];
+    final internal = decoded['results']['medlinkProviders']['items'] as List;
+    final external = decoded['results']['externalProviders']['items'] as List;
+
+    // A failed source is only an error when the other one has nothing to show.
+    if (internal.isEmpty &&
+        external.isEmpty &&
+        (metadata['internalSearchSucceeded'] == false ||
+            metadata['externalSearchSucceeded'] == false)) {
+      throw Exception('AI search failed');
+    }
+
+    return AiSearchResult(
+      providers: internal
+          .map((item) => ProviderProfileModel.fromJson(item))
+          .toList(),
+      externalPlaces: external
+          .map((item) => SearchItemModel.fromJson(item))
+          .toList(),
+    );
   }
 }
