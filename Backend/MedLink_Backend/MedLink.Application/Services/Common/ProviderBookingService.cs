@@ -92,8 +92,14 @@ namespace MedLink.Application.Services.Common
             if (provider.userId != userId && !await IsAdminAsync(userId))
                 throw new ForbiddenException("You are not allowed to access these bookings.");
 
-            if (startDate.HasValue && endDate.HasValue && startDate.Value > endDate.Value)
+            // Date bounds are whole calendar dates, so compare the dates only.
+            if (startDate.HasValue && endDate.HasValue && startDate.Value.Date > endDate.Value.Date)
                 throw new BadRequestException("Start date cannot be later than end date.");
+
+            // Keep whitespace-only input equivalent to "no search" and make the
+            // cache key stable for values that differ only by surrounding spaces.
+            filter = string.IsNullOrWhiteSpace(filter) ? null : filter.Trim();
+            search = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
 
             var cacheKey = $"Get_ProviderBookings_providerProfileId:{providerProfileId}_pageNum:{pageNumber}_pageSize:{pageSize}_filter:{filter}_startDate:{startDate}_endDate:{endDate}_search:{search}";
 
@@ -248,6 +254,79 @@ namespace MedLink.Application.Services.Common
                     UserId = booking.UserId,
                     Title = "Booking Rejected",
                     Message = "Your booking request has been rejected."
+                },
+                booking.Id);
+        }
+
+        public async Task<GetBookingDto> CompleteBookingAsync(Guid bookingId, string userId)
+        {
+            var booking = await LoadBookingAsync(bookingId);
+
+            if (!await IsProviderOwnerAsync(booking, userId))
+                throw new ForbiddenException("You are not allowed to complete this booking.");
+
+            if (booking.Status != BookingStatus.Confirmed)
+                throw new ConflictException("Only confirmed bookings can be completed.");
+
+            booking.Status = BookingStatus.Completed;
+            unitOfWork.Repository<Booking>().Update(booking);
+            try
+            {
+                await unitOfWork.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ConflictException("The booking was changed by another request.");
+            }
+
+            await InvalidateBookingCachesAsync(booking.UserId, booking.ProviderProfileId);
+
+            await SafeNotifyAsync(
+                booking.UserId,
+                new CreateNotificationDto
+                {
+                    UserId = booking.UserId,
+                    Title = "Booking Completed",
+                    Message = "Your booking has been marked as completed."
+                },
+                booking.Id);
+
+            return mapper.Map<GetBookingDto>(booking);
+        }
+
+        public async Task CancelBookingAsync(Guid bookingId, string userId)
+        {
+            var booking = await LoadBookingAsync(bookingId);
+
+            if (!await IsProviderOwnerAsync(booking, userId))
+                throw new ForbiddenException("You are not allowed to cancel this booking.");
+
+            if (booking.Status == BookingStatus.Cancelled)
+                throw new ConflictException("Booking is already cancelled.");
+
+            if (booking.Status != BookingStatus.Confirmed)
+                throw new ConflictException("Only confirmed bookings can be cancelled.");
+
+            booking.Status = BookingStatus.Cancelled;
+            unitOfWork.Repository<Booking>().Update(booking);
+            try
+            {
+                await unitOfWork.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ConflictException("The booking was changed by another request.");
+            }
+
+            await InvalidateBookingCachesAsync(booking.UserId, booking.ProviderProfileId);
+
+            await SafeNotifyAsync(
+                booking.UserId,
+                new CreateNotificationDto
+                {
+                    UserId = booking.UserId,
+                    Title = "Booking Cancelled",
+                    Message = "Your booking has been cancelled by the provider."
                 },
                 booking.Id);
         }

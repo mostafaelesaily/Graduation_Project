@@ -5,9 +5,8 @@ using System.Threading.Tasks;
 
 namespace MedLink.Application.Interfaces.Common
 {
-    // Provider-management booking actions: review, approve/reject and
-    // inspect bookings made against the current provider's profile.
-    // Cancelling a booking is a patient-only action (see IPatientBookingService).
+    // Provider-management booking actions: review, approve/reject, complete and
+    // cancel bookings made against the current provider's profile.
     public interface IProviderBookingService
     {
         Task<GetBookingDto> GetBookingByIdAsync(Guid bookingId, string userId);
@@ -31,5 +30,7 @@ namespace MedLink.Application.Interfaces.Common
         Task<ProviderBookingStatisticsDto> GetBookingStatisticsAsync(string userId);
         Task<GetBookingDto> ApproveBookingAsync(Guid bookingId, string userId);
         Task RejectBookingAsync(Guid bookingId, string userId);
+        Task<GetBookingDto> CompleteBookingAsync(Guid bookingId, string userId);
+        Task CancelBookingAsync(Guid bookingId, string userId);
     }
 }
