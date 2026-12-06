@@ -17,6 +17,10 @@ import 'package:medlink/Features/Onboarding/Presentation/View/onboarding_screen.
 import 'package:medlink/Features/ProviderProfile/Domain/Entites/provider_profile.dart';
 import 'package:medlink/Features/ProviderProfile/Domain/Repos/provider_repository.dart';
 import 'package:medlink/Features/ProviderProfile/Presentation/View/provider_profile_screen.dart';
+import 'package:medlink/Core/Services/location_service.dart';
+import 'package:medlink/Features/Search/Domain/Repos/search_repository.dart';
+import 'package:medlink/Features/Search/Presentation/Cubit/ai_search_cubit.dart';
+import 'package:medlink/Features/Search/Presentation/View/ai_search_screen.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
@@ -71,6 +75,21 @@ class AppRouter {
           ],
           child: const HomeScreen(),
         ),
+      ),
+      GoRoute(
+        path: '/aiSearch',
+        name: 'aiSearch',
+        builder: (context, state) {
+          final query = state.extra as String? ?? '';
+
+          return BlocProvider(
+            create: (context) => AiSearchCubit(
+              searchRepository: context.read<SearchRepository>(),
+              locationService: context.read<LocationService>(),
+            )..search(query),
+            child: AiSearchScreen(initialQuery: query),
+          );
+        },
       ),
       GoRoute(
         path: '/provider',

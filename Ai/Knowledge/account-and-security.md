@@ -1,37 +1,33 @@
 # MedLink - Accounts, Login and Security
 
 ## Account types
-- **Patient / User**: books care and keeps a medical history.
-- **Provider**: Doctor, Clinic, Hospital, Laboratory or Radiology Center (needs admin approval).
-- **Admin**: MedLink staff (accounts are created by MedLink, not by sign-up).
+- **Patient (User)**: searches, books, uses the AI.
+- **Provider**: Clinic, Hospital or Lab (needs admin approval).
+- **Admin**: MedLink staff (not created by sign-up).
 
 ## Sign up
-- Patient: full name, email, Egyptian phone (+20), password, or Continue with Google.
-- Provider: same plus the 14-digit national ID, then verification documents (see provider registration).
-- An email can be used for only one account; if it is already registered an error is shown.
+- Patient: full name, email, phone number and password, or Continue with Google.
+- Provider: the same plus service information, national ID, tax number and the medical license (see provider-registration.md).
+- One email = one account.
 
-## Email verification
-- A verification link is sent after sign-up; the account cannot log in until it is verified.
-- Didn't arrive? Check spam, press *Resend email*, or change the address.
+## Confirm email
+A confirmation link is sent after sign-up. Log in fails until the email is confirmed. Did not arrive? Check the spam folder. Google sign-in accounts are confirmed automatically.
 
 ## Log in
-- Email (or phone) and password, *Remember me*, or Google sign-in.
-- Wrong details or an unverified account show an error.
-- *Forgot password* sends a reset link by email.
+- Email and password, or Google.
+- Errors: wrong email or password, email not confirmed, or account not active.
+- Forgot password: the link is on the login page but the reset page is coming later; contact support from the Help Center.
 
 ## Sessions
-- After login the backend issues an **access token (JWT)** and a **refresh token**. The app refreshes the session automatically, so the user does not log in again each time.
-- *Log out* ends the session on that device.
+After login the backend gives an access token (JWT) and a refresh token; the app refreshes the session automatically. *Log out* ends the session.
 
-## Security and privacy
-- Passwords are stored hashed, never in plain text.
-- All traffic uses HTTPS.
-- Role-based access: patients, providers and admins only see what their role allows.
-- Providers see a patient's medical history only if they have a booking with the patient; access is logged.
-- MedLink staff and the AI assistant will **never** ask for your password, OTP code or bank card. Do not share them with anyone.
+## Security
+- Passwords are stored hashed.
+- HTTPS for all traffic.
+- Role-based access: each role sees only its own pages.
+- MedLink and its assistant will **never** ask for your password, a code sent to you or your bank card.
 
-## Account problems the assistant can help with
-- Can't log in -> check email/password, verify the email, use Forgot password.
-- Didn't get the email -> spam folder, resend, check the address.
-- Want to change phone or name -> Profile tab.
-- Account disabled -> contact Help & Support.
+## Help with account problems
+- Can't log in -> check the email and password, confirm the email from the link, or use Google sign-in.
+- Change name, phone or preferred language -> My Profile -> Edit Profile.
+- Other problems -> Help Center (support email and phone) or Contact Us.

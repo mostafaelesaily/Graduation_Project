@@ -57,7 +57,16 @@
       "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS\" -d MedLink_DB -E -Q \"SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME LIKE ''AspNet%'';\")",
       "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS\" -d MedLink_DB -E -Q \"SELECT TABLE_SCHEMA, TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME LIKE ''%User%'';\")",
       "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS\" -d MedLink_DB -E -Q \"SELECT u.Email, STRING_AGG\\(r.Name, '', ''\\) AS Roles FROM [Shared].[AppUsers] u JOIN [Shared].[AspNetUserRoles] ur ON u.Id = ur.UserId JOIN [Shared].[AspNetRoles] r ON ur.RoleId = r.Id GROUP BY u.Email HAVING COUNT\\(*\\) > 1 ORDER BY u.Email;\")",
-      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS\" -d MedLink_DB -E -W -s \"|\" -Q \"SET NOCOUNT ON; SELECT u.Email + ''|'' + STRING_AGG\\(r.Name, '',''\\) FROM [Shared].[AppUsers] u JOIN [Shared].[AspNetUserRoles] ur ON u.Id = ur.UserId JOIN [Shared].[AspNetRoles] r ON ur.RoleId = r.Id GROUP BY u.Email HAVING COUNT\\(*\\) > 1 ORDER BY u.Email;\")"
+      "Bash(sqlcmd -S \"localhost\\\\SQLEXPRESS\" -d MedLink_DB -E -W -s \"|\" -Q \"SET NOCOUNT ON; SELECT u.Email + ''|'' + STRING_AGG\\(r.Name, '',''\\) FROM [Shared].[AppUsers] u JOIN [Shared].[AspNetUserRoles] ur ON u.Id = ur.UserId JOIN [Shared].[AspNetRoles] r ON ur.RoleId = r.Id GROUP BY u.Email HAVING COUNT\\(*\\) > 1 ORDER BY u.Email;\")",
+      "Bash(timeout 15 dotnet run --no-build)",
+      "Bash(curl -s -X POST https://localhost:7048/api/Search/AISearch -H \"Content-Type: application/json\" --insecure -d '{:*)",
+      "Bash(curl -s -X POST https://localhost:7048/api/Search/AISearch -H \"Content-Type: application/json; charset=utf-8\" --insecure -d '{:*)",
+      "Bash(curl -s -X POST https://localhost:7048/api/Search/AISearch -H 'Content-Type: application/json' --insecure -d '{:*)",
+      "Bash(1 __NEW_LINE_032ac30793a74be3__ echo echo '=== Last 100 lines of logs ===' sleep 3 tail -100 /tmp/server_new.log)",
+      "Bash(taskkill /PID 12020 /F)",
+      "Bash(kill -9 1716 2)",
+      "Bash(/dev/null sleep:*)",
+      "Bash(dotnet clean:*)"
     ]
   }
 }

@@ -1,0 +1,510 @@
+{
+  "_about": "Egyptian areas the AI Search can understand. The model returns one key; the backend uses its centre (approximate) and default radius. Add areas here; no code change needed.",
+  "version": "1.0",
+  "areas": {
+    "cairo": {
+      "name_en": "Cairo",
+      "name_ar": "القاهرة",
+      "latitude": 30.0444,
+      "longitude": 31.2357,
+      "radius_km": 20,
+      "city": "cairo"
+    },
+    "giza": {
+      "name_en": "Giza",
+      "name_ar": "الجيزة",
+      "latitude": 30.0131,
+      "longitude": 31.2089,
+      "radius_km": 15,
+      "city": "giza"
+    },
+    "alexandria": {
+      "name_en": "Alexandria",
+      "name_ar": "الإسكندرية",
+      "latitude": 31.2001,
+      "longitude": 29.9187,
+      "radius_km": 20,
+      "city": "alexandria"
+    },
+    "nasr_city": {
+      "name_en": "Nasr City",
+      "name_ar": "مدينة نصر",
+      "latitude": 30.0566,
+      "longitude": 31.3301,
+      "radius_km": 6,
+      "city": "cairo"
+    },
+    "heliopolis": {
+      "name_en": "Heliopolis (Masr El Gedida)",
+      "name_ar": "مصر الجديدة",
+      "latitude": 30.0911,
+      "longitude": 31.3225,
+      "radius_km": 5,
+      "city": "cairo"
+    },
+    "new_cairo": {
+      "name_en": "New Cairo / Fifth Settlement",
+      "name_ar": "القاهرة الجديدة / التجمع الخامس",
+      "latitude": 30.0074,
+      "longitude": 31.4913,
+      "radius_km": 10,
+      "city": "cairo"
+    },
+    "rehab": {
+      "name_en": "El Rehab City",
+      "name_ar": "الرحاب",
+      "latitude": 30.059,
+      "longitude": 31.493,
+      "radius_km": 4,
+      "city": "cairo"
+    },
+    "madinaty": {
+      "name_en": "Madinaty",
+      "name_ar": "مدينتي",
+      "latitude": 30.107,
+      "longitude": 31.638,
+      "radius_km": 5,
+      "city": "cairo"
+    },
+    "shorouk": {
+      "name_en": "El Shorouk City",
+      "name_ar": "مدينة الشروق",
+      "latitude": 30.129,
+      "longitude": 31.608,
+      "radius_km": 6,
+      "city": "cairo"
+    },
+    "obour": {
+      "name_en": "El Obour City",
+      "name_ar": "مدينة العبور",
+      "latitude": 30.228,
+      "longitude": 31.478,
+      "radius_km": 6,
+      "city": "cairo"
+    },
+    "maadi": {
+      "name_en": "Maadi",
+      "name_ar": "المعادي",
+      "latitude": 29.9602,
+      "longitude": 31.2569,
+      "radius_km": 5,
+      "city": "cairo"
+    },
+    "downtown": {
+      "name_en": "Downtown (Wust El Balad)",
+      "name_ar": "وسط البلد",
+      "latitude": 30.0478,
+      "longitude": 31.24,
+      "radius_km": 3,
+      "city": "cairo"
+    },
+    "zamalek": {
+      "name_en": "Zamalek",
+      "name_ar": "الزمالك",
+      "latitude": 30.0609,
+      "longitude": 31.2197,
+      "radius_km": 2,
+      "city": "cairo"
+    },
+    "mokattam": {
+      "name_en": "Mokattam",
+      "name_ar": "المقطم",
+      "latitude": 30.02,
+      "longitude": 31.3,
+      "radius_km": 5,
+      "city": "cairo"
+    },
+    "abbassia": {
+      "name_en": "Abbassia",
+      "name_ar": "العباسية",
+      "latitude": 30.0726,
+      "longitude": 31.2836,
+      "radius_km": 3,
+      "city": "cairo"
+    },
+    "shubra": {
+      "name_en": "Shubra",
+      "name_ar": "شبرا",
+      "latitude": 30.089,
+      "longitude": 31.244,
+      "radius_km": 5,
+      "city": "cairo"
+    },
+    "ain_shams": {
+      "name_en": "Ain Shams",
+      "name_ar": "عين شمس",
+      "latitude": 30.131,
+      "longitude": 31.3285,
+      "radius_km": 4,
+      "city": "cairo"
+    },
+    "matareya": {
+      "name_en": "El Matareya",
+      "name_ar": "المطرية",
+      "latitude": 30.121,
+      "longitude": 31.314,
+      "radius_km": 4,
+      "city": "cairo"
+    },
+    "marg": {
+      "name_en": "El Marg",
+      "name_ar": "المرج",
+      "latitude": 30.152,
+      "longitude": 31.336,
+      "radius_km": 4,
+      "city": "cairo"
+    },
+    "hadayek_el_kobba": {
+      "name_en": "Hadayek El Kobba",
+      "name_ar": "حدائق القبة",
+      "latitude": 30.085,
+      "longitude": 31.283,
+      "radius_km": 3,
+      "city": "cairo"
+    },
+    "sayeda_zeinab": {
+      "name_en": "El Sayeda Zeinab",
+      "name_ar": "السيدة زينب",
+      "latitude": 30.0293,
+      "longitude": 31.2357,
+      "radius_km": 3,
+      "city": "cairo"
+    },
+    "helwan": {
+      "name_en": "Helwan",
+      "name_ar": "حلوان",
+      "latitude": 29.85,
+      "longitude": 31.334,
+      "radius_km": 7,
+      "city": "cairo"
+    },
+    "new_capital": {
+      "name_en": "New Administrative Capital",
+      "name_ar": "العاصمة الإدارية",
+      "latitude": 30.02,
+      "longitude": 31.76,
+      "radius_km": 12,
+      "city": "cairo"
+    },
+    "dokki": {
+      "name_en": "Dokki",
+      "name_ar": "الدقي",
+      "latitude": 30.038,
+      "longitude": 31.212,
+      "radius_km": 3,
+      "city": "giza"
+    },
+    "mohandessin": {
+      "name_en": "Mohandessin",
+      "name_ar": "المهندسين",
+      "latitude": 30.056,
+      "longitude": 31.2,
+      "radius_km": 3,
+      "city": "giza"
+    },
+    "agouza": {
+      "name_en": "Agouza",
+      "name_ar": "العجوزة",
+      "latitude": 30.052,
+      "longitude": 31.211,
+      "radius_km": 3,
+      "city": "giza"
+    },
+    "imbaba": {
+      "name_en": "Imbaba",
+      "name_ar": "إمبابة",
+      "latitude": 30.076,
+      "longitude": 31.209,
+      "radius_km": 4,
+      "city": "giza"
+    },
+    "haram": {
+      "name_en": "Haram",
+      "name_ar": "الهرم",
+      "latitude": 29.993,
+      "longitude": 31.16,
+      "radius_km": 5,
+      "city": "giza"
+    },
+    "faisal": {
+      "name_en": "Faisal",
+      "name_ar": "فيصل",
+      "latitude": 30.005,
+      "longitude": 31.175,
+      "radius_km": 5,
+      "city": "giza"
+    },
+    "hadayek_el_ahram": {
+      "name_en": "Hadayek El Ahram",
+      "name_ar": "حدائق الأهرام",
+      "latitude": 29.97,
+      "longitude": 31.1,
+      "radius_km": 5,
+      "city": "giza"
+    },
+    "october": {
+      "name_en": "6th of October City",
+      "name_ar": "مدينة 6 أكتوبر",
+      "latitude": 29.938,
+      "longitude": 30.913,
+      "radius_km": 10,
+      "city": "giza"
+    },
+    "sheikh_zayed": {
+      "name_en": "Sheikh Zayed City",
+      "name_ar": "الشيخ زايد",
+      "latitude": 30.044,
+      "longitude": 30.98,
+      "radius_km": 7,
+      "city": "giza"
+    },
+    "smouha": {
+      "name_en": "Smouha",
+      "name_ar": "سموحة",
+      "latitude": 31.215,
+      "longitude": 29.942,
+      "radius_km": 3,
+      "city": "alexandria"
+    },
+    "sidi_gaber": {
+      "name_en": "Sidi Gaber",
+      "name_ar": "سيدي جابر",
+      "latitude": 31.218,
+      "longitude": 29.944,
+      "radius_km": 3,
+      "city": "alexandria"
+    },
+    "raml_station": {
+      "name_en": "Raml Station",
+      "name_ar": "محطة الرمل",
+      "latitude": 31.201,
+      "longitude": 29.901,
+      "radius_km": 3,
+      "city": "alexandria"
+    },
+    "sporting": {
+      "name_en": "Sporting",
+      "name_ar": "سبورتنج",
+      "latitude": 31.216,
+      "longitude": 29.931,
+      "radius_km": 3,
+      "city": "alexandria"
+    },
+    "stanley": {
+      "name_en": "Stanley",
+      "name_ar": "ستانلي",
+      "latitude": 31.237,
+      "longitude": 29.956,
+      "radius_km": 3,
+      "city": "alexandria"
+    },
+    "miami": {
+      "name_en": "Miami",
+      "name_ar": "ميامي",
+      "latitude": 31.268,
+      "longitude": 30.006,
+      "radius_km": 3,
+      "city": "alexandria"
+    },
+    "montaza": {
+      "name_en": "Montaza",
+      "name_ar": "المنتزه",
+      "latitude": 31.285,
+      "longitude": 30.011,
+      "radius_km": 5,
+      "city": "alexandria"
+    },
+    "moharam_bek": {
+      "name_en": "Moharam Bek",
+      "name_ar": "محرم بك",
+      "latitude": 31.19,
+      "longitude": 29.91,
+      "radius_km": 3,
+      "city": "alexandria"
+    },
+    "agami": {
+      "name_en": "Agami",
+      "name_ar": "العجمي",
+      "latitude": 31.1,
+      "longitude": 29.77,
+      "radius_km": 7,
+      "city": "alexandria"
+    },
+    "mansoura": {
+      "name_en": "Mansoura",
+      "name_ar": "المنصورة",
+      "latitude": 31.0409,
+      "longitude": 31.3785,
+      "radius_km": 10,
+      "city": "mansoura"
+    },
+    "tanta": {
+      "name_en": "Tanta",
+      "name_ar": "طنطا",
+      "latitude": 30.7865,
+      "longitude": 31.0004,
+      "radius_km": 10,
+      "city": "tanta"
+    },
+    "zagazig": {
+      "name_en": "Zagazig",
+      "name_ar": "الزقازيق",
+      "latitude": 30.5877,
+      "longitude": 31.502,
+      "radius_km": 10,
+      "city": "zagazig"
+    },
+    "banha": {
+      "name_en": "Banha",
+      "name_ar": "بنها",
+      "latitude": 30.466,
+      "longitude": 31.1858,
+      "radius_km": 8,
+      "city": "banha"
+    },
+    "shebin_el_kom": {
+      "name_en": "Shebin El Kom",
+      "name_ar": "شبين الكوم",
+      "latitude": 30.559,
+      "longitude": 31.01,
+      "radius_km": 8,
+      "city": "shebin_el_kom"
+    },
+    "damanhour": {
+      "name_en": "Damanhour",
+      "name_ar": "دمنهور",
+      "latitude": 31.0341,
+      "longitude": 30.4682,
+      "radius_km": 8,
+      "city": "damanhour"
+    },
+    "kafr_el_sheikh": {
+      "name_en": "Kafr El Sheikh",
+      "name_ar": "كفر الشيخ",
+      "latitude": 31.1107,
+      "longitude": 30.9388,
+      "radius_km": 8,
+      "city": "kafr_el_sheikh"
+    },
+    "damietta": {
+      "name_en": "Damietta",
+      "name_ar": "دمياط",
+      "latitude": 31.4165,
+      "longitude": 31.8133,
+      "radius_km": 8,
+      "city": "damietta"
+    },
+    "port_said": {
+      "name_en": "Port Said",
+      "name_ar": "بورسعيد",
+      "latitude": 31.2653,
+      "longitude": 32.3019,
+      "radius_km": 10,
+      "city": "port_said"
+    },
+    "ismailia": {
+      "name_en": "Ismailia",
+      "name_ar": "الإسماعيلية",
+      "latitude": 30.5965,
+      "longitude": 32.2715,
+      "radius_km": 10,
+      "city": "ismailia"
+    },
+    "suez": {
+      "name_en": "Suez",
+      "name_ar": "السويس",
+      "latitude": 29.9668,
+      "longitude": 32.5498,
+      "radius_km": 10,
+      "city": "suez"
+    },
+    "fayoum": {
+      "name_en": "Fayoum",
+      "name_ar": "الفيوم",
+      "latitude": 29.3084,
+      "longitude": 30.8428,
+      "radius_km": 8,
+      "city": "fayoum"
+    },
+    "beni_suef": {
+      "name_en": "Beni Suef",
+      "name_ar": "بني سويف",
+      "latitude": 29.0661,
+      "longitude": 31.0994,
+      "radius_km": 8,
+      "city": "beni_suef"
+    },
+    "minya": {
+      "name_en": "Minya",
+      "name_ar": "المنيا",
+      "latitude": 28.1099,
+      "longitude": 30.7503,
+      "radius_km": 8,
+      "city": "minya"
+    },
+    "assiut": {
+      "name_en": "Assiut",
+      "name_ar": "أسيوط",
+      "latitude": 27.1809,
+      "longitude": 31.1837,
+      "radius_km": 8,
+      "city": "assiut"
+    },
+    "sohag": {
+      "name_en": "Sohag",
+      "name_ar": "سوهاج",
+      "latitude": 26.5591,
+      "longitude": 31.6948,
+      "radius_km": 8,
+      "city": "sohag"
+    },
+    "qena": {
+      "name_en": "Qena",
+      "name_ar": "قنا",
+      "latitude": 26.1551,
+      "longitude": 32.716,
+      "radius_km": 8,
+      "city": "qena"
+    },
+    "luxor": {
+      "name_en": "Luxor",
+      "name_ar": "الأقصر",
+      "latitude": 25.6872,
+      "longitude": 32.6396,
+      "radius_km": 10,
+      "city": "luxor"
+    },
+    "aswan": {
+      "name_en": "Aswan",
+      "name_ar": "أسوان",
+      "latitude": 24.0889,
+      "longitude": 32.8998,
+      "radius_km": 10,
+      "city": "aswan"
+    },
+    "hurghada": {
+      "name_en": "Hurghada",
+      "name_ar": "الغردقة",
+      "latitude": 27.2579,
+      "longitude": 33.8116,
+      "radius_km": 12,
+      "city": "hurghada"
+    },
+    "sharm_el_sheikh": {
+      "name_en": "Sharm El Sheikh",
+      "name_ar": "شرم الشيخ",
+      "latitude": 27.9158,
+      "longitude": 34.33,
+      "radius_km": 12,
+      "city": "sharm_el_sheikh"
+    },
+    "marsa_matrouh": {
+      "name_en": "Marsa Matrouh",
+      "name_ar": "مرسى مطروح",
+      "latitude": 31.3543,
+      "longitude": 27.2373,
+      "radius_km": 10,
+      "city": "marsa_matrouh"
+    }
+  }
+}

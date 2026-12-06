@@ -14,6 +14,8 @@ function isProtectedPath(pathname: string) {
   return (
     pathname === '/home' ||
     pathname.startsWith('/home/') ||
+    pathname === '/ai-assistant' ||
+    pathname.startsWith('/ai-assistant/') ||
     pathname === '/admin' ||
     pathname.startsWith('/admin/')
   );

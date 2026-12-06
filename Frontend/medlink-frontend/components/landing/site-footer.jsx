@@ -8,7 +8,7 @@ import {
 } from "./icons";
 
 const footerLinks = [
-  { label: "About", href: "/landing#about" },
+  { label: "About", href: "/about" },
   { label: "Help", href: "/help" },
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
