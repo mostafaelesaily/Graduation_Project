@@ -713,5 +713,111 @@ namespace MedLink.Test.Services
 
             await Assert.ThrowsAsync<ConflictException>(() => sut.BookAsync(dto, PatientId));
         }
+
+        [Fact]
+        public async Task BookAsync_UtcBookingDate_IsStoredUnchanged()
+        {
+            var bookingDate = new DateTime(2030, 1, 2, 10, 0, 0, DateTimeKind.Utc);
+            var dto = new CreateBookingDto
+            {
+                ProviderProfileId = ProviderId,
+                BookingDate = bookingDate
+            };
+
+            providerRepositoryMock.Setup(r => r.GetByIdAsync(ProviderId))
+                .ReturnsAsync(CreateApprovedProvider());
+            bookingRepositoryMock.Setup(r => r.FindAsync(It.IsAny<ISpecification<Booking>>()))
+                .ReturnsAsync((Booking)null);
+
+            var result = await sut.BookAsync(dto, PatientId);
+
+            Assert.Equal(DateTimeKind.Utc, result.BookingDate.Kind);
+            Assert.Equal(bookingDate, result.BookingDate);
+        }
+
+        [Fact]
+        public async Task BookAsync_LocalBookingDate_IsConvertedToUtcOnceAndMatchesAvailability()
+        {
+            // Availability is configured in UTC components. A Local-kind value
+            // for the same instant must still be accepted and stored as UTC.
+            var utcBookingDate = new DateTime(2030, 1, 2, 10, 0, 0, DateTimeKind.Utc);
+            var localBookingDate = utcBookingDate.ToLocalTime();
+            var dto = new CreateBookingDto
+            {
+                ProviderProfileId = ProviderId,
+                BookingDate = localBookingDate
+            };
+
+            providerRepositoryMock.Setup(r => r.GetByIdAsync(ProviderId))
+                .ReturnsAsync(CreateApprovedProvider());
+            bookingRepositoryMock.Setup(r => r.FindAsync(It.IsAny<ISpecification<Booking>>()))
+                .ReturnsAsync((Booking)null);
+            availabilityRepositoryMock.Setup(r => r.GetAllAsync(It.IsAny<ISpecification<ProviderAvailability>>()))
+                .ReturnsAsync(new List<ProviderAvailability>
+                {
+                    new ProviderAvailability
+                    {
+                        ProviderProfileId = ProviderId,
+                        DayOfWeek = utcBookingDate.DayOfWeek,
+                        StartTime = TimeSpan.FromHours(9),
+                        EndTime = TimeSpan.FromHours(12)
+                    }
+                });
+
+            var result = await sut.BookAsync(dto, PatientId);
+
+            Assert.Equal(DateTimeKind.Utc, result.BookingDate.Kind);
+            Assert.Equal(utcBookingDate.Ticks, result.BookingDate.Ticks);
+        }
+
+        [Fact]
+        public async Task CheckAvailabilityAsync_LocalBookingDate_UsesSameUtcInterpretation()
+        {
+            var utcBookingDate = new DateTime(2030, 1, 2, 10, 0, 0, DateTimeKind.Utc);
+            var localBookingDate = utcBookingDate.ToLocalTime();
+
+            providerRepositoryMock.Setup(r => r.GetByIdAsync(ProviderId))
+                .ReturnsAsync(CreateApprovedProvider());
+            bookingRepositoryMock.Setup(r => r.FindAsync(It.IsAny<ISpecification<Booking>>()))
+                .ReturnsAsync((Booking)null);
+            availabilityRepositoryMock.Setup(r => r.GetAllAsync(It.IsAny<ISpecification<ProviderAvailability>>()))
+                .ReturnsAsync(new List<ProviderAvailability>
+                {
+                    new ProviderAvailability
+                    {
+                        ProviderProfileId = ProviderId,
+                        DayOfWeek = utcBookingDate.DayOfWeek,
+                        StartTime = TimeSpan.FromHours(9),
+                        EndTime = TimeSpan.FromHours(12)
+                    }
+                });
+
+            var available = await sut.CheckAvailabilityAsync(ProviderId, localBookingDate);
+
+            Assert.True(available);
+        }
+
+        [Fact]
+        public async Task BookAsync_UnspecifiedBookingDate_ThrowsBadRequest()
+        {
+            var dto = new CreateBookingDto
+            {
+                ProviderProfileId = ProviderId,
+                BookingDate = DateTime.SpecifyKind(DateTime.UtcNow.AddDays(1), DateTimeKind.Unspecified)
+            };
+
+            await Assert.ThrowsAsync<BadRequestException>(() => sut.BookAsync(dto, PatientId));
+
+            bookingRepositoryMock.Verify(r => r.AddAsync(It.IsAny<Booking>()), Times.Never);
+            unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task CheckAvailabilityAsync_UnspecifiedBookingDate_ThrowsBadRequest()
+        {
+            var bookingDate = DateTime.SpecifyKind(DateTime.UtcNow.AddDays(1), DateTimeKind.Unspecified);
+
+            await Assert.ThrowsAsync<BadRequestException>(() => sut.CheckAvailabilityAsync(ProviderId, bookingDate));
+        }
     }
 }

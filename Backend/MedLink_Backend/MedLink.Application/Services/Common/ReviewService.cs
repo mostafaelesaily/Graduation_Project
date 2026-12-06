@@ -5,6 +5,7 @@ using MedLink.Application.Interfaces.Common;
 using MedLink.Application.Specifications.Review;
 using MedLink.Domain.Entities.Common;
 using MedLink.Domain.Entities.Provider;
+using MedLink.Domain.Enums;
 using Microsoft.Extensions.Logging;
 
 namespace MedLink.Application.Services.Common
@@ -46,7 +47,7 @@ namespace MedLink.Application.Services.Common
 
             // Get the booking to verify it belongs to this patient
             var booking = await _unitOfWork.Repository<Booking>()
-                .GetByIdAsync(request.BookingId, cancellationToken);
+                .GetByIdAsync(request.BookingId);
 
             if (booking == null)
                 throw new InvalidOperationException($"Booking {request.BookingId} not found");
@@ -54,9 +55,12 @@ namespace MedLink.Application.Services.Common
             if (booking.UserId != patientId)
                 throw new UnauthorizedAccessException("You can only review your own bookings");
 
+            if (booking.Status != BookingStatus.Completed)
+                throw new InvalidOperationException("Only completed bookings can be reviewed");
+
             // Get provider from the booking
             var provider = await _unitOfWork.Repository<ProviderProfile>()
-                .GetByIdAsync(booking.ProviderProfileId, cancellationToken);
+                .GetByIdAsync(booking.ProviderProfileId);
 
             if (provider == null)
                 throw new InvalidOperationException("Provider not found");

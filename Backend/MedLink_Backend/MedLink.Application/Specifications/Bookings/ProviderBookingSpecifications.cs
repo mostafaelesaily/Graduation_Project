@@ -1,6 +1,7 @@
 using MedLink.Domain.Entities.Common;
 using MedLink.Domain.Enums;
 using System;
+using System.Linq.Expressions;
 
 namespace MedLink.Application.Specifications.Bookings
 {
@@ -48,29 +49,50 @@ namespace MedLink.Application.Specifications.Bookings
 
     public class BookingsByProviderSpecification : BaseSpecification<Booking>
     {
+        private static Expression<Func<Booking, bool>> BuildCriteria(
+            Guid providerProfileId,
+            string? filter,
+            DateTime? startDate,
+            DateTime? endDate,
+            string? search)
+        {
+            // Treat the supplied bounds as whole calendar dates:
+            // [startDate 00:00, endDate + 1 day 00:00) so the entire end day is included.
+            var startInclusive = startDate?.Date;
+            var endExclusive = endDate?.Date.AddDays(1);
+
+            var normalizedFilter = string.IsNullOrWhiteSpace(filter) ? null : filter.Trim();
+            var normalizedSearch = string.IsNullOrWhiteSpace(search) ? null : search.Trim();
+
+            return b => b.ProviderProfileId == providerProfileId
+                        && (normalizedFilter == null
+                            || normalizedFilter == "upcoming" && b.BookingDate >= DateTime.UtcNow && b.Status != BookingStatus.Cancelled && b.Status != BookingStatus.Expired && b.Status != BookingStatus.Rejected
+                            || normalizedFilter == "today" && b.BookingDate >= DateTime.UtcNow.Date && b.BookingDate < DateTime.UtcNow.Date.AddDays(1)
+                            || normalizedFilter == "past" && b.BookingDate < DateTime.UtcNow
+                            || normalizedFilter == "cancelled" && b.Status == BookingStatus.Cancelled
+                            || normalizedFilter == "next7days" && b.BookingDate >= DateTime.UtcNow && b.BookingDate < DateTime.UtcNow.AddDays(7) && b.Status != BookingStatus.Cancelled && b.Status != BookingStatus.Expired && b.Status != BookingStatus.Rejected)
+                        && (!startInclusive.HasValue || b.BookingDate >= startInclusive.Value)
+                        && (!endExclusive.HasValue || b.BookingDate < endExclusive.Value)
+                        && (normalizedSearch == null
+                            || (b.User != null && b.User.UserName != null && b.User.UserName.Contains(normalizedSearch))
+                            || (b.User != null && b.User.PhoneNumber != null && b.User.PhoneNumber.Contains(normalizedSearch))
+                            || (b.User != null && b.User.Email != null && b.User.Email.Contains(normalizedSearch))
+                            || (b.Notes != null && b.Notes.Contains(normalizedSearch)));
+        }
+
         public BookingsByProviderSpecification(
             Guid providerProfileId,
             string? filter = null,
             DateTime? startDate = null,
             DateTime? endDate = null,
             string? search = null)
-            : base(b => b.ProviderProfileId == providerProfileId
-                        && (string.IsNullOrWhiteSpace(filter)
-                            || filter == "upcoming" && b.BookingDate >= DateTime.UtcNow && b.Status != BookingStatus.Cancelled && b.Status != BookingStatus.Expired && b.Status != BookingStatus.Rejected
-                            || filter == "today" && b.BookingDate >= DateTime.UtcNow.Date && b.BookingDate < DateTime.UtcNow.Date.AddDays(1)
-                            || filter == "past" && b.BookingDate < DateTime.UtcNow
-                            || filter == "cancelled" && b.Status == BookingStatus.Cancelled
-                            || filter == "next7days" && b.BookingDate >= DateTime.UtcNow && b.BookingDate < DateTime.UtcNow.AddDays(7) && b.Status != BookingStatus.Cancelled && b.Status != BookingStatus.Expired && b.Status != BookingStatus.Rejected)
-                        && (!startDate.HasValue || b.BookingDate >= startDate.Value)
-                        && (!endDate.HasValue || b.BookingDate <= endDate.Value)
-                        && (string.IsNullOrWhiteSpace(search)
-                            || (b.User != null && b.User.UserName != null && b.User.UserName.Contains(search))
-                            || (b.User != null && b.User.Email != null && b.User.Email.Contains(search))
-                            || (b.Notes != null && b.Notes.Contains(search))))
+            : base(BuildCriteria(providerProfileId, filter, startDate, endDate, search))
         {
             AddInclude(b => b.User);
             AddInclude(b => b.ProviderProfile);
             AddOrderByDescending(b => b.CreatedAt);
+            // Stable tie-breaker so paging never returns duplicate/skipped rows.
+            AddThenByDescending(b => b.Id);
         }
 
         public BookingsByProviderSpecification(
@@ -81,23 +103,8 @@ namespace MedLink.Application.Specifications.Bookings
             DateTime? startDate = null,
             DateTime? endDate = null,
             string? search = null)
-            : base(b => b.ProviderProfileId == providerProfileId
-                        && (string.IsNullOrWhiteSpace(filter)
-                            || filter == "upcoming" && b.BookingDate >= DateTime.UtcNow && b.Status != BookingStatus.Cancelled && b.Status != BookingStatus.Expired && b.Status != BookingStatus.Rejected
-                            || filter == "today" && b.BookingDate >= DateTime.UtcNow.Date && b.BookingDate < DateTime.UtcNow.Date.AddDays(1)
-                            || filter == "past" && b.BookingDate < DateTime.UtcNow
-                            || filter == "cancelled" && b.Status == BookingStatus.Cancelled
-                            || filter == "next7days" && b.BookingDate >= DateTime.UtcNow && b.BookingDate < DateTime.UtcNow.AddDays(7) && b.Status != BookingStatus.Cancelled && b.Status != BookingStatus.Expired && b.Status != BookingStatus.Rejected)
-                        && (!startDate.HasValue || b.BookingDate >= startDate.Value)
-                        && (!endDate.HasValue || b.BookingDate <= endDate.Value)
-                        && (string.IsNullOrWhiteSpace(search)
-                            || (b.User != null && b.User.UserName != null && b.User.UserName.Contains(search))
-                            || (b.User != null && b.User.Email != null && b.User.Email.Contains(search))
-                            || (b.Notes != null && b.Notes.Contains(search))))
+            : this(providerProfileId, filter, startDate, endDate, search)
         {
-            AddInclude(b => b.User);
-            AddInclude(b => b.ProviderProfile);
-            AddOrderByDescending(b => b.CreatedAt);
             ApplyPaging((pageNumber - 1) * pageSize, pageSize);
         }
     }
