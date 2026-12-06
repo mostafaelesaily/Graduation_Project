@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -23,7 +24,7 @@ class UpcomingCareSection extends StatelessWidget {
         Row(
           children: [
             Text(
-              'Upcoming Care',
+              'Upcoming Care'.tr,
               style: TextStyle(
                 color: ColorsManager.textDark,
                 fontSize: 20.sp,
@@ -43,7 +44,7 @@ class UpcomingCareSection extends StatelessWidget {
             GestureDetector(
               onTap: onViewAll,
               child: Text(
-                'View All (${appointments.length})',
+                'View All ({count})'.trp({'count': appointments.length}),
                 style: TextStyle(
                   color: ColorsManager.primaryColor,
                   fontSize: 14.sp,
@@ -111,8 +112,8 @@ class _AppointmentCard extends StatelessWidget {
                 Text(
                   appointment.address.isEmpty
                       ? appointment.status == AppointmentStatus.confirmed
-                            ? 'Confirmed'
-                            : 'Waiting for approval'
+                            ? 'Confirmed'.tr
+                            : 'Waiting for approval'.tr
                       : appointment.address,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

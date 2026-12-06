@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -23,17 +24,17 @@ class TimeSlots extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ..._buildGroup(
-          'MORNING',
+          'MORNING'.tr,
           Icons.wb_twilight,
           slots.where((slot) => slot.time.hour < 12),
         ),
         ..._buildGroup(
-          'AFTERNOON',
+          'AFTERNOON'.tr,
           Icons.wb_sunny_outlined,
           slots.where((slot) => slot.time.hour >= 12 && slot.time.hour < 17),
         ),
         ..._buildGroup(
-          'EVENING',
+          'EVENING'.tr,
           Icons.nights_stay_outlined,
           slots.where((slot) => slot.time.hour >= 17),
         ),

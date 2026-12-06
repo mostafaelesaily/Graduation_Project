@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
 import 'package:medlink/Features/Auth/Widgets/verification_scaffold.dart';
@@ -30,8 +31,8 @@ Widget _buildReviewCard() {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Step 3 of 3',
+        Text(
+          'Step 3 of 3'.tr,
           style: TextStyle(
             color: ColorsManager.primaryColor,
             fontSize: 14,
@@ -60,8 +61,8 @@ Widget _buildReviewCard() {
         ),
         SizedBox(height: 12),
 
-        const Text(
-          'Your request is under review',
+        Text(
+          'Your request is under review'.tr,
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -71,8 +72,8 @@ Widget _buildReviewCard() {
         ),
         const SizedBox(height: 8),
 
-        const Text(
-          'Our Admin team is reviewing your documents. We will email you as soon as the review is complete.',
+        Text(
+          'Our Admin team is reviewing your documents. We will email you as soon as the review is complete.'.tr,
           style: TextStyle(
             fontSize: 14,
             color: ColorsManager.fadedText,
@@ -97,16 +98,16 @@ Widget _buildReviewCard() {
               const SizedBox(width: 12),
               Expanded(
                 child: RichText(
-                  text: const TextSpan(
+                  text: TextSpan(
                     style: TextStyle(
                       fontSize: 13,
                       color: ColorsManager.textDark,
                       height: 1.4,
                     ),
                     children: [
-                      TextSpan(text: 'Confirmation will be sent to '),
+                      TextSpan(text: 'Confirmation will be sent to '.tr),
                       TextSpan(
-                        text: 'your registered email',
+                        text: 'your registered email'.tr,
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ],

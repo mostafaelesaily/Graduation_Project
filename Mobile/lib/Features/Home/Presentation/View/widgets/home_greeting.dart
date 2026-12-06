@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -16,9 +17,9 @@ class HomeGreeting extends StatelessWidget {
 
   String get _greeting {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 12) return 'Good morning'.tr;
+    if (hour < 17) return 'Good afternoon'.tr;
+    return 'Good evening'.tr;
   }
 
   @override
@@ -27,7 +28,7 @@ class HomeGreeting extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'YOUR HEALTH JOURNEY',
+          'YOUR HEALTH JOURNEY'.tr,
           style: TextStyle(
             color: ColorsManager.primaryColor,
             fontSize: 12.sp,
@@ -42,7 +43,9 @@ class HomeGreeting extends StatelessWidget {
             Expanded(
               child: Text(
                 // No name until the profile is loaded.
-                userName.isEmpty ? _greeting : '$_greeting,\n$userName',
+                userName.isEmpty
+                    ? _greeting.tr
+                    : '${_greeting.tr}${AppLanguage.isArabic ? '،' : ','}\n$userName',
                 style: TextStyle(
                   color: ColorsManager.textDark,
                   fontSize: 28.sp,

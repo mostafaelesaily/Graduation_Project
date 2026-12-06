@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -17,9 +18,9 @@ class ReviewsSection extends StatelessWidget {
       );
 
     return SectionCard(
-      title: 'Patient Reviews',
+      title: 'Patient Reviews'.tr,
       child: reviews.isEmpty
-          ? Text('No reviews yet.', style: _faded)
+          ? Text('No reviews yet.'.tr, style: _faded)
           : Column(
               children: [
                 Row(
@@ -38,7 +39,7 @@ class ReviewsSection extends StatelessWidget {
                       size: 28.sp,
                     ),
                     const Spacer(),
-                    Text('${details.totalReviews} ratings', style: _faded),
+                    Text('{count} ratings'.trp({'count': details.totalReviews}), style: _faded),
                   ],
                 ),
                 SizedBox(height: 8.h),
@@ -96,9 +97,9 @@ class ReviewsSection extends StatelessWidget {
   String _ago(DateTime date) {
     final days = DateTime.now().difference(date).inDays;
 
-    if (days <= 0) return 'Today';
-    if (days == 1) return 'Yesterday';
-    if (days < 30) return '$days days ago';
+    if (days <= 0) return 'Today'.tr;
+    if (days == 1) return 'Yesterday'.tr;
+    if (days < 30) return '{days} days ago'.trp({'days': days});
 
     return '${date.day}/${date.month}/${date.year}';
   }
@@ -131,7 +132,7 @@ class ReviewsSection extends StatelessWidget {
                   children: [
                     Text(
                       review.patientName.isEmpty
-                          ? 'Patient'
+                          ? 'Patient'.tr
                           : review.patientName,
                       style: TextStyle(
                         color: ColorsManager.textDark,

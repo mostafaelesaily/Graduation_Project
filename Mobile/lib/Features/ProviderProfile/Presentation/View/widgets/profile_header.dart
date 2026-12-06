@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -100,7 +101,7 @@ class ProfileHeader extends StatelessWidget {
               Expanded(
                 child: _ActionButton(
                   icon: Icons.phone_outlined,
-                  label: 'Call Clinic',
+                  label: 'Call Clinic'.tr,
                   onPressed: phone.isEmpty
                       ? null
                       : () => _call(context, phone),
@@ -110,7 +111,7 @@ class ProfileHeader extends StatelessWidget {
               Expanded(
                 child: _ActionButton(
                   icon: Icons.share_outlined,
-                  label: 'Share',
+                  label: 'Share'.tr,
                   onPressed: _share,
                 ),
               ),
@@ -125,7 +126,7 @@ class ProfileHeader extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final opened = await launchUrl(Uri(scheme: 'tel', path: phone));
     if (!opened) {
-      messenger.showSnackBar(SnackBar(content: Text('Phone: $phone')));
+      messenger.showSnackBar(SnackBar(content: Text('Phone: {phone}'.trp({'phone': phone}))));
     }
   }
 

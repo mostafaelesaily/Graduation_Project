@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -51,18 +52,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   String? _requiredValidator(String? value, String field) {
     if (value == null || value.trim().isEmpty) {
-      return '$field is required';
+      return '{field} is required'.trp({'field': field.tr});
     }
     return null;
   }
 
   String? _validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Email is required';
+      return 'Email is required'.tr;
     }
 
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim())) {
-      return 'Enter a valid email address';
+      return 'Enter a valid email address'.tr;
     }
 
     return null;
@@ -70,11 +71,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Password is required';
+      return 'Password is required'.tr;
     }
 
     if (value.length < 8) {
-      return 'Password must be at least 8 characters';
+      return 'Password must be at least 8 characters'.tr;
     }
 
     return null;
@@ -82,11 +83,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   String? _validateConfirmPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please confirm your password';
+      return 'Please confirm your password'.tr;
     }
 
     if (value != _passwordController.text) {
-      return 'Passwords do not match';
+      return 'Passwords do not match'.tr;
     }
 
     return null;
@@ -124,8 +125,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
     return AuthScaffold(
       isCentered: false,
       logo: 'assets/logo/logo.png',
-      title: 'Create Your Account',
-      titleDescription: 'Choose your role to get started',
+      title: 'Create Your Account'.tr,
+      titleDescription: 'Choose your role to get started'.tr,
       child: Form(
         key: _formKey,
         child: Column(
@@ -137,8 +138,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
               children: [
                 Expanded(
                   child: _RoleCard(
-                    title: 'Patient / User',
-                    description: 'Find and book healthcare services',
+                    title: 'Patient / User'.tr,
+                    description: 'Find and book healthcare services'.tr,
                     icon: Icons.person,
                     selected: _selectedRole == AccountRole.patient,
                     onTap: () {
@@ -151,8 +152,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 SizedBox(width: 12.w),
                 Expanded(
                   child: _RoleCard(
-                    title: 'Provider',
-                    description: 'Manage your services and reach more patients',
+                    title: 'Provider'.tr,
+                    description: 'Manage your services and reach more patients'.tr,
                     icon: Icons.medical_services_outlined,
                     selected: _selectedRole == AccountRole.provider,
                     onTap: () {
@@ -171,8 +172,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
               controller: _nameController,
               validator: (value) => _requiredValidator(value, 'Full name'),
               isRequired: true,
-              labelText: 'Full Name',
-              hintText: 'Enter your full name',
+              labelText: 'Full Name'.tr,
+              hintText: 'Enter your full name'.tr,
               icon: Icons.person_outline,
             ),
 
@@ -182,8 +183,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 validator: (value) =>
                     _requiredValidator(value, 'National ID Number'),
                 isRequired: true,
-                labelText: 'National ID Number',
-                hintText: '14-digit national ID',
+                labelText: 'National ID Number'.tr,
+                hintText: '14-digit national ID'.tr,
                 icon: Icons.credit_card_outlined,
               ),
             ],
@@ -192,8 +193,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
               controller: _emailController,
               validator: _validateEmail,
               isRequired: true,
-              labelText: 'Email Address',
-              hintText: 'you@example.com',
+              labelText: 'Email Address'.tr,
+              hintText: 'you@example.com'.tr,
               icon: Icons.email_outlined,
             ),
 
@@ -205,13 +206,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 if (error != null) return error;
 
                 if (value!.trim().length < 7) {
-                  return 'Enter a valid phone number';
+                  return 'Enter a valid phone number'.tr;
                 }
 
                 return null;
               },
               isRequired: true,
-              labelText: 'Phone Number',
+              labelText: 'Phone Number'.tr,
               hintText: '+20 123 456 7890',
               icon: Icons.phone_outlined,
             ),
@@ -220,8 +221,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
               controller: _passwordController,
               validator: _validatePassword,
               isRequired: true,
-              labelText: 'Password',
-              hintText: 'Create a strong password',
+              labelText: 'Password'.tr,
+              hintText: 'Create a strong password'.tr,
               isObsecure: !_isPasswordVisible,
               icon: Icons.lock_outline,
               issuffixShown: true,
@@ -231,8 +232,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
               controller: _confirmPasswordController,
               validator: _validateConfirmPassword,
               isRequired: true,
-              labelText: 'Confirm Password',
-              hintText: 'Confirm your password',
+              labelText: 'Confirm Password'.tr,
+              hintText: 'Confirm your password'.tr,
               isObsecure: !_isConfirmPasswordVisible,
               icon: Icons.lock_outline,
               issuffixShown: true,
@@ -258,7 +259,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               builder: (context, state) {
                 return AuthButton(
                   onPressed: _signUp,
-                  text: state.status == SignupStatus.loading ? null : 'Sign Up',
+                  text: state.status == SignupStatus.loading ? null : 'Sign Up'.tr,
                   icon: state.status == SignupStatus.loading
                       ? CircularProgressIndicator()
                       : null,
@@ -275,7 +276,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     color: ColorsManager.primaryBackgroundColor,
                     padding: EdgeInsets.symmetric(horizontal: 12.w),
                     child: Text(
-                      'OR',
+                      'OR'.tr,
                       style: TextStyles.fadedText.copyWith(
                         fontWeight: FontWeight.bold,
                         fontSize: 10.sp,
@@ -297,7 +298,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               children: [
                 Flexible(
                   child: Text(
-                    'Already have an account? ',
+                    'Already have an account? '.tr,
                     style: TextStyle(
                       fontSize: 12.sp,
                       color: ColorsManager.fadedText,
@@ -315,7 +316,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     context.goNamed('login');
                   },
                   child: Text(
-                    'Log In',
+                    'Log In'.tr,
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.bold,

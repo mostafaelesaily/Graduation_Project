@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Shared/onboarding_image.dart';
@@ -43,13 +44,13 @@ class OnboardingPage extends StatelessWidget {
           ),
           SizedBox(height: 20.w),
           Text(
-            item.title,
+            item.title.tr,
             textAlign: TextAlign.center,
             style: TextStyles.authTitle.copyWith(fontSize: 24),
           ),
           SizedBox(height: 8.w),
           Text(
-            item.description,
+            item.description.tr,
             textAlign: TextAlign.center,
             style: TextStyles.fadedText.copyWith(fontSize: 13, height: 1.5),
           ),
@@ -60,9 +61,9 @@ class OnboardingPage extends StatelessWidget {
               for (final tile in item.tiles)
                 OnboardingTile(
                   icon: tile.icon,
-                  title: tile.title,
-                  subtitle: tile.subtitle,
-                  badge: tile.badge,
+                  title: tile.title.tr,
+                  subtitle: tile.subtitle.tr,
+                  badge: tile.badge.tr,
                   iconColor: tile.iconColor,
                   badgeColor: tile.badgeColor,
                 ),

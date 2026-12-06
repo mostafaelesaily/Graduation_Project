@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -50,7 +51,7 @@ class FollowUpCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Need a follow-up?',
+                      'Need a follow-up?'.tr,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 17.sp,
@@ -58,7 +59,7 @@ class FollowUpCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Book again with $providerName.',
+                      'Book again with {name}.'.trp({'name': providerName}),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.85),
                         fontSize: 12.sp,
@@ -81,8 +82,8 @@ class FollowUpCard extends StatelessWidget {
               ),
             ),
             icon: const Icon(Icons.touch_app_outlined),
-            label: const Text(
-              'Quick Re-book',
+            label: Text(
+              'Quick Re-book'.tr,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -24,17 +25,17 @@ class RatingChips extends StatelessWidget {
           _chip(
             Icons.star_rounded,
             details.totalReviews == 0
-                ? 'No reviews yet'
+                ? 'No reviews yet'.tr
                 : '${details.averageRating.toStringAsFixed(1)} '
-                      '(${details.totalReviews} reviews)',
+                      '({count} reviews)'.trp({'count': details.totalReviews}),
           ),
-          if (details.isVerified) _chip(Icons.verified_outlined, 'Verified'),
+          if (details.isVerified) _chip(Icons.verified_outlined, 'Verified'.tr),
           if (details.totalBookings > 0)
-            _chip(Icons.event_available, '${details.totalBookings} bookings'),
+            _chip(Icons.event_available, '{count} bookings'.trp({'count': details.totalBookings})),
           if (distance != null)
             _chip(
               Icons.location_on_outlined,
-              '${distance.toStringAsFixed(1)} km',
+              '{km} km'.trp({'km': distance.toStringAsFixed(1)}),
             ),
         ],
       ),

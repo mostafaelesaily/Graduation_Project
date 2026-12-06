@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -82,13 +83,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   _buildHomeContent(),
 
-                  const _ComingSoonTab(title: 'Search'),
+                  _ComingSoonTab(title: 'Search'.tr),
 
                   AppointmentsScreen(
                     onProfileTap: () => _openTab(_profileIndex),
                   ),
 
-                  const _ComingSoonTab(title: 'Records'),
+                  _ComingSoonTab(title: 'Records'.tr),
 
                   const ProfileTab(),
                 ],
@@ -147,7 +148,7 @@ class _HomeScreenState extends State<HomeScreen> {
             }
           } else {
             ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+                .showSnackBar(SnackBar(content: Text(state.errorMessage!.tr)));
           }
         }
       },
@@ -202,7 +203,7 @@ class _ComingSoonTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Text(
-        '$title - coming soon',
+        '{title} - coming soon'.trp({'title': title.tr}),
         style: const TextStyle(color: ColorsManager.fadedText, fontSize: 16),
       ),
     );
@@ -214,19 +215,19 @@ Future<bool> showLocationDialog(BuildContext context) async {
     context: context,
     barrierDismissible: false,
     builder: (context) => AlertDialog(
-      title: const Text('Location Required'),
-      content: const Text(
-        'Location services are disabled. '
-        'Please enable your location to find nearby healthcare providers.',
+      title: Text('Location Required'.tr),
+      content: Text(
+        ('Location services are disabled. '
+        'Please enable your location to find nearby healthcare providers.').tr,
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Cancel'),
+          child: Text('Cancel'.tr),
         ),
         ElevatedButton(
           onPressed: () => Navigator.pop(context, true),
-          child: const Text('Enable Location'),
+          child: Text('Enable Location'.tr),
         ),
       ],
     ),

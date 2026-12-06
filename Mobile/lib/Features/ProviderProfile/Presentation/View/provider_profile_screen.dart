@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,8 +33,8 @@ class ProviderProfileScreen extends StatelessWidget {
           onPressed: () =>
               context.canPop() ? context.pop() : context.go('/home'),
         ),
-        title: const Text(
-          'Provider Profile',
+        title: Text(
+          'Provider Profile'.tr,
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
@@ -56,7 +57,7 @@ class ProviderProfileScreen extends StatelessWidget {
               if (state.status == ProviderDetailsStatus.failure)
                 TextButton(
                   onPressed: () => context.read<ProviderDetailsCubit>().load(),
-                  child: const Text('Could not load all details. Retry'),
+                  child: Text('Could not load all details. Retry'.tr),
                 ),
               if (details != null) AboutSection(details: details),
               LocationSection(
@@ -89,7 +90,7 @@ class ProviderProfileScreen extends StatelessWidget {
                     // The shown time may have just been booked.
                     if (!cubit.isClosed) await cubit.load();
                   },
-                  text: 'Book Visit',
+                  text: 'Book Visit'.tr,
                 );
 
                 if (nextSlot == null) return button;
@@ -102,7 +103,7 @@ class ProviderProfileScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'NEXT AVAILABLE',
+                            'NEXT AVAILABLE'.tr,
                             style: TextStyle(
                               color: ColorsManager.primaryColor,
                               fontSize: 11.sp,
@@ -139,9 +140,9 @@ class ProviderProfileScreen extends StatelessWidget {
         .difference(DateTime(now.year, now.month, now.day))
         .inDays;
     final day = switch (days) {
-      0 => 'Today',
-      1 => 'Tomorrow',
-      _ => '${weekdayNames[slot.weekday - 1]} ${slot.day}/${slot.month}',
+      0 => 'Today'.tr,
+      1 => 'Tomorrow'.tr,
+      _ => '${weekdayNames[slot.weekday - 1].tr} ${slot.day}/${slot.month}',
     };
 
     return '$day, ${timeLabel(slot)}';

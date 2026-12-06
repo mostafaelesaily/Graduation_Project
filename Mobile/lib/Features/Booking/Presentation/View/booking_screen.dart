@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -41,8 +42,9 @@ class _BookingScreenState extends State<BookingScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                state.message ??
-                    'Booking request sent. Waiting for provider approval.',
+                (state.message ??
+                        'Booking request sent. Waiting for provider approval.'.tr)
+                    .tr,
               ),
             ),
           );
@@ -68,8 +70,8 @@ class _BookingScreenState extends State<BookingScreen> {
               icon: const Icon(Icons.arrow_back_ios_new),
               onPressed: () => context.pop(),
             ),
-            title: const Text(
-              'Appointment Booking',
+            title: Text(
+              'Appointment Booking'.tr,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -78,7 +80,7 @@ class _BookingScreenState extends State<BookingScreen> {
             children: [
               _buildProvider(),
               SizedBox(height: 16.h),
-              _buildTitle('Consultation Mode'),
+              _buildTitle('Consultation Mode'.tr),
               _buildMode(),
               SizedBox(height: 16.h),
               DayPicker(
@@ -87,14 +89,14 @@ class _BookingScreenState extends State<BookingScreen> {
               ),
               _buildSlots(state, cubit),
               SizedBox(height: 20.h),
-              _buildTitle('Notes for the provider (Optional)'),
+              _buildTitle('Notes for the provider (Optional)'.tr),
               TextField(
                 controller: _notes,
                 maxLength: 1000,
                 minLines: 3,
                 maxLines: 5,
                 decoration: InputDecoration(
-                  hintText: 'Briefly describe your reason for the visit...',
+                  hintText: 'Briefly describe your reason for the visit...'.tr,
                   hintStyle: TextStyles.fadedText,
                   filled: true,
                   fillColor: Colors.white,
@@ -132,7 +134,7 @@ class _BookingScreenState extends State<BookingScreen> {
       child: _buildRow(
         Icons.location_on_outlined,
         widget.profile.address.isEmpty
-            ? 'No address listed.'
+            ? 'No address listed.'.tr
             : widget.profile.address,
       ),
     );
@@ -145,7 +147,7 @@ class _BookingScreenState extends State<BookingScreen> {
         color: ColorsManager.softBlue,
         borderRadius: BorderRadius.circular(16.r),
       ),
-      child: _buildRow(Icons.apartment, 'In-Person Clinic Visit'),
+      child: _buildRow(Icons.apartment, 'In-Person Clinic Visit'.tr),
     );
   }
 
@@ -176,8 +178,8 @@ class _BookingScreenState extends State<BookingScreen> {
       return Column(
         children: [
           SizedBox(height: 16.h),
-          const Text('Could not load the times.', style: TextStyles.fadedText),
-          TextButton(onPressed: cubit.loadSlots, child: const Text('Retry')),
+          Text('Could not load the times.'.tr, style: TextStyles.fadedText),
+          TextButton(onPressed: cubit.loadSlots, child: Text('Retry'.tr)),
         ],
       );
     }
@@ -185,8 +187,8 @@ class _BookingScreenState extends State<BookingScreen> {
     if (state.slots.isEmpty) {
       return Padding(
         padding: EdgeInsets.all(24.w),
-        child: const Text(
-          'No available times on this day.',
+        child: Text(
+          'No available times on this day.'.tr,
           textAlign: TextAlign.center,
           style: TextStyles.fadedText,
         ),
@@ -217,13 +219,13 @@ class _BookingScreenState extends State<BookingScreen> {
             children: [
               _buildRow(
                 Icons.calendar_today_outlined,
-                slot == null ? 'Choose a time' : dateTimeLabel(slot),
+                slot == null ? 'Choose a time'.tr : dateTimeLabel(slot),
               ),
               AuthButton(
                 onPressed: slot == null || isLoading
                     ? null
                     : () => cubit.confirm(_notes.text.trim()),
-                text: isLoading ? null : 'Confirm & Schedule Appointment →',
+                text: isLoading ? null : 'Confirm & Schedule Appointment →'.tr,
                 icon: isLoading ? const CircularProgressIndicator() : null,
               ),
             ],
