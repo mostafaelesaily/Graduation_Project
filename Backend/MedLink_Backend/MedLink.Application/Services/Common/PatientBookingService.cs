@@ -183,16 +183,21 @@ namespace MedLink.Application.Services.Common
             return mapper.Map<GetBookingDto>(booking);
         }
 
-        public async Task<PaginatedResultDto<GetBookingDto>> GetMyBookingsAsync(string userId, int pageNumber, int pageSize)
+        public async Task<PaginatedResultDto<GetBookingDto>> GetMyBookingsAsync(string userId, int pageNumber, int pageSize, string? filter = null)
         {
-            var cacheKey = $"Get_MyBookings_userId:{userId}_pageNum:{pageNumber}_pageSize:{pageSize}";
+            var normalizedFilter = string.IsNullOrWhiteSpace(filter) ? null : filter.Trim();
+
+            if (normalizedFilter is not null && normalizedFilter != "today" && normalizedFilter != "next7days")
+                throw new BadRequestException("Unsupported booking filter.");
+
+            var cacheKey = $"Get_MyBookings_userId:{userId}_pageNum:{pageNumber}_pageSize:{pageSize}_filter:{normalizedFilter ?? "all"}";
 
             return await cacheService.GetOrSetAsync(cacheKey, async () =>
             {
-                var countSpec = new BookingsByUserSpecification(userId);
+                var countSpec = new BookingsByUserSpecification(userId, normalizedFilter);
                 var totalCount = await unitOfWork.Repository<Booking>().CountAsync(countSpec);
 
-                var pagedSpec = new BookingsByUserSpecification(userId, pageNumber, pageSize);
+                var pagedSpec = new BookingsByUserSpecification(userId, normalizedFilter, pageNumber, pageSize);
                 var list = await unitOfWork.Repository<Booking>().GetAllAsync(pagedSpec);
 
                 return new PaginatedResultDto<GetBookingDto>
@@ -253,6 +258,16 @@ namespace MedLink.Application.Services.Common
 
             if (booking.Status == BookingStatus.Cancelled)
                 throw new ConflictException("Booking is already cancelled.");
+
+            // Cancellation is allowed only when at least 24 hours remain before
+            // the scheduled booking. Bookings in the past (or closer than 24 hours)
+            // are rejected before any state change, slot release, cache invalidation
+            // or notification happens.
+            var timeUntilBooking = booking.BookingDate - DateTime.UtcNow;
+            if (timeUntilBooking < TimeSpan.FromHours(24))
+            {
+                throw new ConflictException("Cancellation is allowed only when at least 24 hours remain before the booking.");
+            }
 
             booking.Status = BookingStatus.Cancelled;
             unitOfWork.Repository<Booking>().Update(booking);

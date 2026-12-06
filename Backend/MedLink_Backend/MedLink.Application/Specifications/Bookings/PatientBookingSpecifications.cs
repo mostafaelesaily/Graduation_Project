@@ -1,6 +1,7 @@
 using MedLink.Domain.Entities.Common;
 using MedLink.Domain.Enums;
 using System;
+using System.Linq.Expressions;
 
 namespace MedLink.Application.Specifications.Bookings
 {
@@ -36,6 +37,29 @@ namespace MedLink.Application.Specifications.Bookings
 
     public class BookingsByUserSpecification : BaseSpecification<Booking>
     {
+        private static Expression<Func<Booking, bool>> BuildCriteria(string userId, string? filter)
+        {
+            var normalizedFilter = string.IsNullOrWhiteSpace(filter) ? null : filter.Trim();
+
+            if (normalizedFilter == "today")
+            {
+                return b => b.UserId == userId
+                            && b.BookingDate >= DateTime.UtcNow.Date
+                            && b.BookingDate < DateTime.UtcNow.Date.AddDays(1);
+            }
+
+            if (normalizedFilter == "next7days")
+            {
+                // Current day through the end of the seventh upcoming calendar day:
+                // [today 00:00, today + 7 days).
+                return b => b.UserId == userId
+                            && b.BookingDate >= DateTime.UtcNow.Date
+                            && b.BookingDate < DateTime.UtcNow.Date.AddDays(7);
+            }
+
+            return b => b.UserId == userId;
+        }
+
         public BookingsByUserSpecification(string userId)
             : base(b => b.UserId == userId)
         {
@@ -43,12 +67,17 @@ namespace MedLink.Application.Specifications.Bookings
             AddOrderByDescending(b => b.CreatedAt);
         }
 
-        public BookingsByUserSpecification(string userId, int pageNumber, int pageSize)
-            : base(b => b.UserId == userId)
+        public BookingsByUserSpecification(string userId, string? filter, int pageNumber, int pageSize)
+            : this(userId, filter)
+        {
+            ApplyPaging((pageNumber - 1) * pageSize, pageSize);
+        }
+
+        public BookingsByUserSpecification(string userId, string? filter)
+            : base(BuildCriteria(userId, filter))
         {
             AddInclude(b => b.User);
             AddOrderByDescending(b => b.CreatedAt);
-            ApplyPaging((pageNumber - 1) * pageSize, pageSize);
         }
     }
 }

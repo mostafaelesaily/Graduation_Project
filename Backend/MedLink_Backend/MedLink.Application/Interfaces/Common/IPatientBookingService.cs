@@ -11,7 +11,11 @@ namespace MedLink.Application.Interfaces.Common
     {
         Task<GetBookingDto> BookAsync(CreateBookingDto dto, string userId);
         Task<GetBookingDto> GetMyBookingByIdAsync(Guid bookingId, string userId);
-        Task<PaginatedResultDto<GetBookingDto>> GetMyBookingsAsync(string userId, int pageNumber, int pageSize);
+        Task<PaginatedResultDto<GetBookingDto>> GetMyBookingsAsync(
+            string userId,
+            int pageNumber,
+            int pageSize,
+            string? filter = null);
         Task UpdateMyBookingNotesAsync(Guid bookingId, UpdateBookingDto dto, string userId);
         Task CancelMyBookingAsync(Guid bookingId, string userId);
         Task<bool> CheckAvailabilityAsync(Guid providerProfileId, DateTime bookingDate);

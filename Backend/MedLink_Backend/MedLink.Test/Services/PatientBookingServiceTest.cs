@@ -2,6 +2,7 @@ using System;
 using AutoMapper;
 using MedLink.Application.DTOs.Common.BookingDTOs;
 using MedLink.Application.DTOs.Common.NotificationDTOs;
+using MedLink.Application.DTOs.Common.PaginatedDTOs;
 using MedLink.Application.Exceptions;
 using MedLink.Application.Interfaces.Common;
 using MedLink.Application.Services.Common;
@@ -66,6 +67,27 @@ namespace MedLink.Test.Services
                     Notes = booking.Notes,
                     CreatedAt = booking.CreatedAt
                 });
+            mapperMock.Setup(m => m.Map<IReadOnlyList<GetBookingDto>>(It.IsAny<IReadOnlyList<Booking>>()))
+                .Returns((IReadOnlyList<Booking> bookings) => bookings
+                    .Select(booking => new GetBookingDto
+                    {
+                        Id = booking.Id,
+                        UserId = booking.UserId,
+                        ProviderProfileId = booking.ProviderProfileId,
+                        BookingDate = booking.BookingDate,
+                        Status = booking.Status,
+                        Notes = booking.Notes,
+                        CreatedAt = booking.CreatedAt
+                    })
+                    .ToList());
+
+            cacheServiceMock.Setup(c => c.GetOrSetAsync<PaginatedResultDto<GetBookingDto>>(
+                It.IsAny<string>(),
+                It.IsAny<Func<Task<PaginatedResultDto<GetBookingDto>?>>>(),
+                null,
+                null))
+                .Returns<string, Func<Task<PaginatedResultDto<GetBookingDto>?>>, TimeSpan?, TimeSpan?>(
+                    (_, factory, _, _) => factory());
 
             userManagerMock.Setup(x => x.FindByIdAsync(It.IsAny<string>()))
                 .ReturnsAsync((string id) => new AppUser { Id = id });
@@ -102,6 +124,67 @@ namespace MedLink.Test.Services
                 Status = BookingStatus.Pending,
                 ProviderProfile = CreateApprovedProvider()
             };
+        }
+
+        private static readonly Guid OtherProviderId = Guid.NewGuid();
+
+        private static Booking CreateBooking(
+            string userId = PatientId,
+            DateTime? bookingDate = null,
+            BookingStatus status = BookingStatus.Confirmed)
+        {
+            return new Booking
+            {
+                Id = Guid.NewGuid(),
+                UserId = userId,
+                ProviderProfileId = ProviderId,
+                BookingDate = bookingDate ?? DateTime.UtcNow.AddDays(1),
+                Status = status,
+                ProviderProfile = CreateApprovedProvider()
+            };
+        }
+
+        // Makes the mocked repository behave like the real query pipeline so the
+        // patient listing tests exercise the specification criteria and paging.
+        private void SetupPatientBookings(IEnumerable<Booking> bookings)
+        {
+            var all = bookings.ToList();
+
+            bookingRepositoryMock.Setup(r => r.CountAsync(It.IsAny<ISpecification<Booking>>()))
+                .ReturnsAsync((ISpecification<Booking> spec) => spec.Criteria is null
+                    ? all.Count
+                    : all.Count(spec.Criteria.Compile()));
+
+            bookingRepositoryMock.Setup(r => r.GetAllAsync(It.IsAny<ISpecification<Booking>>()))
+                .ReturnsAsync((ISpecification<Booking> spec) => ApplySpecification(all, spec));
+        }
+
+        private static IReadOnlyList<Booking> ApplySpecification(
+            IReadOnlyList<Booking> source,
+            ISpecification<Booking> spec)
+        {
+            IQueryable<Booking> query = source.AsQueryable();
+
+            if (spec.Criteria is not null)
+                query = query.Where(spec.Criteria);
+
+            IOrderedQueryable<Booking>? ordered = null;
+            if (spec.OrderByDescending is not null)
+                ordered = query.OrderByDescending(spec.OrderByDescending);
+            else if (spec.OrderBy is not null)
+                ordered = query.OrderBy(spec.OrderBy);
+
+            if (ordered is not null)
+            {
+                if (spec.ThenByDescending is not null)
+                    ordered = ordered.ThenByDescending(spec.ThenByDescending);
+                query = ordered;
+            }
+
+            if (spec.IsPagingEnabled)
+                query = query.Skip(spec.Skip).Take(spec.Take);
+
+            return query.ToList();
         }
 
         [Fact]
@@ -355,7 +438,7 @@ namespace MedLink.Test.Services
         [Fact]
         public async Task CancelMyBookingAsync_PatientNotificationFailure_DoesNotPreventProviderNotification()
         {
-            var booking = CreatePendingBooking();
+            var booking = CreateBooking(userId: PatientId, bookingDate: DateTime.UtcNow.AddDays(2), status: BookingStatus.Confirmed);
             bookingRepositoryMock.Setup(r => r.FindAsync(It.IsAny<ISpecification<Booking>>()))
                 .ReturnsAsync(booking);
 
@@ -818,6 +901,226 @@ namespace MedLink.Test.Services
             var bookingDate = DateTime.SpecifyKind(DateTime.UtcNow.AddDays(1), DateTimeKind.Unspecified);
 
             await Assert.ThrowsAsync<BadRequestException>(() => sut.CheckAvailabilityAsync(ProviderId, bookingDate));
+        }
+
+        // ----- Get My Bookings: date filters -----
+
+        [Fact]
+        public async Task GetMyBookingsAsync_FilterToday_ReturnsOnlyTodaysBookings()
+        {
+            var today = DateTime.UtcNow.Date;
+            var todayBooking = CreateBooking(bookingDate: today.AddHours(10));
+            var tomorrowBooking = CreateBooking(bookingDate: today.AddDays(1).AddHours(10));
+            SetupPatientBookings(new[] { todayBooking, tomorrowBooking });
+
+            var result = await sut.GetMyBookingsAsync(PatientId, 1, 10, filter: "today");
+
+            Assert.Single(result.Data);
+            Assert.Equal(todayBooking.Id, result.Data[0].Id);
+            Assert.Equal(1, result.TotalCount);
+        }
+
+        [Fact]
+        public async Task GetMyBookingsAsync_FilterToday_ExcludesBookingsOutsideToday()
+        {
+            var today = DateTime.UtcNow.Date;
+            var todayBooking = CreateBooking(bookingDate: today.AddHours(9));
+            var yesterdayBooking = CreateBooking(bookingDate: today.AddDays(-1).AddHours(9));
+            var tomorrowBooking = CreateBooking(bookingDate: today.AddDays(1).AddHours(9));
+            SetupPatientBookings(new[] { todayBooking, yesterdayBooking, tomorrowBooking });
+
+            var result = await sut.GetMyBookingsAsync(PatientId, 1, 10, filter: "today");
+
+            var returnedIds = result.Data.Select(d => d.Id).ToList();
+            Assert.Contains(todayBooking.Id, returnedIds);
+            Assert.DoesNotContain(yesterdayBooking.Id, returnedIds);
+            Assert.DoesNotContain(tomorrowBooking.Id, returnedIds);
+            Assert.Equal(1, result.TotalCount);
+        }
+
+        [Fact]
+        public async Task GetMyBookingsAsync_FilterToday_ExcludesAnotherPatientsBookings()
+        {
+            var own = CreateBooking(bookingDate: DateTime.UtcNow.Date.AddHours(9));
+            var otherPatientsBooking = CreateBooking(userId: "someone-else", bookingDate: DateTime.UtcNow.Date.AddHours(9));
+            SetupPatientBookings(new[] { own, otherPatientsBooking });
+
+            var result = await sut.GetMyBookingsAsync(PatientId, 1, 10, filter: "today");
+
+            Assert.Single(result.Data);
+            Assert.Equal(own.Id, result.Data[0].Id);
+            Assert.Equal(1, result.TotalCount);
+        }
+
+        [Fact]
+        public async Task GetMyBookingsAsync_FilterToday_PaginationWorks()
+        {
+            var today = DateTime.UtcNow.Date;
+            var bookings = Enumerable.Range(0, 3)
+                .Select(i => CreateBooking(bookingDate: today.AddHours(8).AddMinutes(i)))
+                .ToList();
+            SetupPatientBookings(bookings);
+
+            var firstPage = await sut.GetMyBookingsAsync(PatientId, 1, 2, filter: "today");
+            var secondPage = await sut.GetMyBookingsAsync(PatientId, 2, 2, filter: "today");
+
+            Assert.Equal(3, firstPage.TotalCount);
+            Assert.Equal(2, firstPage.Data.Count);
+            Assert.Equal(1, secondPage.Data.Count);
+            Assert.Empty(firstPage.Data.Select(d => d.Id).Intersect(secondPage.Data.Select(d => d.Id)));
+        }
+
+        [Fact]
+        public async Task GetMyBookingsAsync_UnsupportedFilter_ThrowsBadRequest()
+        {
+            await Assert.ThrowsAsync<BadRequestException>(() => sut.GetMyBookingsAsync(PatientId, 1, 10, filter: "week"));
+        }
+
+        // ----- Get My Bookings: next 7 days filter -----
+
+        [Fact]
+        public async Task GetMyBookingsAsync_FilterNext7Days_IncludesTodayAndWithinSevenDays()
+        {
+            var now = DateTime.UtcNow;
+            var todayBooking = CreateBooking(bookingDate: now.Date);
+            var inThreeDaysBooking = CreateBooking(bookingDate: now.AddDays(3));
+            var beyondSevenDaysBooking = CreateBooking(bookingDate: now.AddDays(10));
+            SetupPatientBookings(new[] { todayBooking, inThreeDaysBooking, beyondSevenDaysBooking });
+
+            var result = await sut.GetMyBookingsAsync(PatientId, 1, 10, filter: "next7days");
+
+            var returnedIds = result.Data.Select(d => d.Id).ToList();
+            Assert.Contains(todayBooking.Id, returnedIds);
+            Assert.Contains(inThreeDaysBooking.Id, returnedIds);
+            Assert.DoesNotContain(beyondSevenDaysBooking.Id, returnedIds);
+            Assert.Equal(2, result.TotalCount);
+        }
+
+        [Fact]
+        public async Task GetMyBookingsAsync_FilterNext7Days_ExcludesBeyondSeventhDay()
+        {
+            var now = DateTime.UtcNow;
+            var withinSixDays = CreateBooking(bookingDate: now.AddDays(6));
+            var beyondSeventhDay = CreateBooking(bookingDate: now.AddDays(8));
+            SetupPatientBookings(new[] { withinSixDays, beyondSeventhDay });
+
+            var result = await sut.GetMyBookingsAsync(PatientId, 1, 10, filter: "next7days");
+
+            var returnedIds = result.Data.Select(d => d.Id).ToList();
+            Assert.Contains(withinSixDays.Id, returnedIds);
+            Assert.DoesNotContain(beyondSeventhDay.Id, returnedIds);
+        }
+
+        [Fact]
+        public async Task GetMyBookingsAsync_FilterNext7Days_ExcludesBookingsBeforeCurrentDay()
+        {
+            var now = DateTime.UtcNow;
+            var pastBooking = CreateBooking(bookingDate: now.AddDays(-5));
+            var upcomingBooking = CreateBooking(bookingDate: now.AddDays(2));
+            SetupPatientBookings(new[] { pastBooking, upcomingBooking });
+
+            var result = await sut.GetMyBookingsAsync(PatientId, 1, 10, filter: "next7days");
+
+            var returnedIds = result.Data.Select(d => d.Id).ToList();
+            Assert.DoesNotContain(pastBooking.Id, returnedIds);
+            Assert.Contains(upcomingBooking.Id, returnedIds);
+        }
+
+        [Fact]
+        public async Task GetMyBookingsAsync_FilterNext7Days_ExcludesAnotherPatientsBookings()
+        {
+            var own = CreateBooking(bookingDate: DateTime.UtcNow.AddDays(2));
+            var otherPatientsBooking = CreateBooking(userId: "someone-else", bookingDate: DateTime.UtcNow.AddDays(2));
+            SetupPatientBookings(new[] { own, otherPatientsBooking });
+
+            var result = await sut.GetMyBookingsAsync(PatientId, 1, 10, filter: "next7days");
+
+            Assert.Single(result.Data);
+            Assert.Equal(own.Id, result.Data[0].Id);
+            Assert.Equal(1, result.TotalCount);
+        }
+
+        [Fact]
+        public async Task GetMyBookingsAsync_FilterNext7Days_PaginationAndTotalCountAreCorrect()
+        {
+            var now = DateTime.UtcNow;
+            var bookings = Enumerable.Range(0, 5)
+                .Select(i => CreateBooking(bookingDate: now.AddDays(1).AddMinutes(i)))
+                .ToList();
+            SetupPatientBookings(bookings);
+
+            var result = await sut.GetMyBookingsAsync(PatientId, 2, 2, filter: "next7days");
+
+            Assert.Equal(5, result.TotalCount);
+            Assert.Equal(2, result.Data.Count);
+            Assert.Equal(2, result.PageNumber);
+            Assert.Equal(2, result.PageSize);
+        }
+
+        // ----- Patient cancellation: 24 hour rule -----
+
+        [Fact]
+        public async Task CancelMyBookingAsync_MoreThan24HoursRemaining_AllowsCancellation()
+        {
+            var booking = CreateBooking(userId: PatientId, bookingDate: DateTime.UtcNow.AddDays(2), status: BookingStatus.Confirmed);
+            bookingRepositoryMock.Setup(r => r.FindAsync(It.IsAny<ISpecification<Booking>>()))
+                .ReturnsAsync(booking);
+
+            await sut.CancelMyBookingAsync(booking.Id, PatientId);
+
+            Assert.Equal(BookingStatus.Cancelled, booking.Status);
+            bookingRepositoryMock.Verify(r => r.Update(booking), Times.Once);
+            unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Once);
+            notificationServiceMock.Verify(n => n.SendToUserAsync(PatientId, It.Is<CreateNotificationDto>(d => d.Title == "Booking Cancelled")), Times.Once);
+            notificationServiceMock.Verify(n => n.SendToUserAsync(ProviderUserId, It.Is<CreateNotificationDto>(d => d.Title == "Booking Cancelled")), Times.Once);
+            cacheServiceMock.Verify(c => c.RemoveAsync(It.IsAny<string>()), Times.Exactly(3));
+            cacheServiceMock.Verify(c => c.RemoveAsync($"Get_MyBookings_userId:{PatientId}"), Times.Once);
+        }
+
+        [Fact]
+        public async Task CancelMyBookingAsync_LessThan24HoursRemaining_ThrowsConflictWithoutMutating()
+        {
+            var booking = CreateBooking(userId: PatientId, bookingDate: DateTime.UtcNow.AddHours(2), status: BookingStatus.Confirmed);
+            bookingRepositoryMock.Setup(r => r.FindAsync(It.IsAny<ISpecification<Booking>>()))
+                .ReturnsAsync(booking);
+
+            await Assert.ThrowsAsync<ConflictException>(() => sut.CancelMyBookingAsync(booking.Id, PatientId));
+
+            Assert.Equal(BookingStatus.Confirmed, booking.Status);
+            bookingRepositoryMock.Verify(r => r.Update(It.IsAny<Booking>()), Times.Never);
+            unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
+            notificationServiceMock.Verify(n => n.SendToUserAsync(It.IsAny<string>(), It.IsAny<CreateNotificationDto>()), Times.Never);
+            cacheServiceMock.Verify(c => c.RemoveAsync(It.IsAny<string>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task CancelMyBookingAsync_PastBooking_ThrowsConflictWithoutMutating()
+        {
+            var booking = CreateBooking(userId: PatientId, bookingDate: DateTime.UtcNow.AddDays(-1), status: BookingStatus.Confirmed);
+            bookingRepositoryMock.Setup(r => r.FindAsync(It.IsAny<ISpecification<Booking>>()))
+                .ReturnsAsync(booking);
+
+            await Assert.ThrowsAsync<ConflictException>(() => sut.CancelMyBookingAsync(booking.Id, PatientId));
+
+            Assert.Equal(BookingStatus.Confirmed, booking.Status);
+            bookingRepositoryMock.Verify(r => r.Update(It.IsAny<Booking>()), Times.Never);
+            unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
+            notificationServiceMock.Verify(n => n.SendToUserAsync(It.IsAny<string>(), It.IsAny<CreateNotificationDto>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task CancelMyBookingAsync_AnotherPatientsBooking_ThrowsForbidden()
+        {
+            var booking = CreateBooking(userId: "someone-else", status: BookingStatus.Confirmed);
+            bookingRepositoryMock.Setup(r => r.FindAsync(It.IsAny<ISpecification<Booking>>()))
+                .ReturnsAsync(booking);
+
+            await Assert.ThrowsAsync<ForbiddenException>(() => sut.CancelMyBookingAsync(booking.Id, PatientId));
+
+            Assert.Equal(BookingStatus.Confirmed, booking.Status);
+            bookingRepositoryMock.Verify(r => r.Update(It.IsAny<Booking>()), Times.Never);
+            unitOfWorkMock.Verify(u => u.SaveChangesAsync(), Times.Never);
+            notificationServiceMock.Verify(n => n.SendToUserAsync(It.IsAny<string>(), It.IsAny<CreateNotificationDto>()), Times.Never);
         }
     }
 }
