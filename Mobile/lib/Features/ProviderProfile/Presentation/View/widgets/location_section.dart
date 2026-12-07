@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -42,7 +43,7 @@ class _LocationSectionState extends State<LocationSection> {
   @override
   Widget build(BuildContext context) {
     return SectionCard(
-      title: 'Practice Location',
+      title: 'Practice Location'.tr,
       child: FutureBuilder<LatLng?>(
         future: _location,
         builder: (context, snapshot) {
@@ -67,7 +68,7 @@ class _LocationSectionState extends State<LocationSection> {
                     ),
                     if (distance != null)
                       Chip(
-                        label: Text('${distance.toStringAsFixed(1)} km away'),
+                        label: Text('{km} km away'.trp({'km': distance.toStringAsFixed(1)})),
                         backgroundColor: ColorsManager.softBlue,
                         side: BorderSide.none,
                       ),
@@ -146,7 +147,7 @@ class _LocationSectionState extends State<LocationSection> {
         SizedBox(width: 8.w),
         Expanded(
           child: Text(
-            widget.address.isEmpty ? 'No address listed.' : widget.address,
+            widget.address.isEmpty ? 'No address listed.'.tr : widget.address,
             style: TextStyle(color: ColorsManager.textDark, fontSize: 14.sp),
           ),
         ),
@@ -156,7 +157,7 @@ class _LocationSectionState extends State<LocationSection> {
             style: TextButton.styleFrom(
               foregroundColor: ColorsManager.primaryColor,
             ),
-            child: const Text('Map'),
+            child: Text('Map'.tr),
           ),
       ],
     );

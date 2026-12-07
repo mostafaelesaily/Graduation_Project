@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -75,15 +76,15 @@ class _ProviderSignupState extends State<VerificationScaffold> {
         state.errorMessage != null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+        ..showSnackBar(SnackBar(content: Text(state.errorMessage!.tr)));
     }
 
     if (state.status == ProviderSignupStatus.success) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
-            content: Text('Your application was submitted successfully.'),
+          SnackBar(
+            content: Text('Your application was submitted successfully.'.tr),
           ),
         );
     }
@@ -93,8 +94,8 @@ class _ProviderSignupState extends State<VerificationScaffold> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Verify your practice\nto start receiving patients.',
+        Text(
+          'Verify your practice\nto start receiving patients.'.tr,
           style: TextStyle(
             color: ColorsManager.textDark,
             fontSize: 27,
@@ -103,9 +104,9 @@ class _ProviderSignupState extends State<VerificationScaffold> {
           ),
         ),
         const SizedBox(height: 12),
-        const Text(
-          'We review every provider before going live so '
-          'patients can trust who they book with.',
+        Text(
+          ('We review every provider before going live so '
+          'patients can trust who they book with.').tr,
           style: TextStyle(
             color: ColorsManager.fadedText,
             fontSize: 15,
@@ -150,8 +151,8 @@ class _ProviderSignupState extends State<VerificationScaffold> {
                       borderRadius: BorderRadius.circular(30),
                     ),
                   ),
-                  child: const Text(
-                    'Back',
+                  child: Text(
+                    'Back'.tr,
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -193,8 +194,8 @@ class _ProviderSignupState extends State<VerificationScaffold> {
                                   color: Colors.white,
                                 ),
                               )
-                            : const Text(
-                                'Submit for Review',
+                            : Text(
+                                'Submit for Review'.tr,
                                 style: TextStyles.buttonText,
                               ),
                       ),
@@ -233,22 +234,22 @@ class VerificationProgress extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildLabel(
-              'Create account',
-              currentStep > 1 ? 'Completed' : 'You are here',
+              'Create account'.tr,
+              currentStep > 1 ? 'Completed'.tr : 'You are here'.tr,
               current: currentStep == 1,
             ),
             _buildLabel(
-              'Service & verification',
+              'Service & verification'.tr,
               currentStep > 2
-                  ? 'Completed'
+                  ? 'Completed'.tr
                   : currentStep == 2
-                  ? 'You are here'
-                  : 'Up next',
+                  ? 'You are here'.tr
+                  : 'Up next'.tr,
               current: currentStep == 2,
             ),
             _buildLabel(
-              'Admin review',
-              currentStep == 3 ? 'You are here' : 'Up to 48 hours',
+              'Admin review'.tr,
+              currentStep == 3 ? 'You are here'.tr : 'Up to 48 hours'.tr,
               current: currentStep == 3,
             ),
           ],

@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -105,9 +106,9 @@ class ReviewsSection extends StatelessWidget {
   String _ago(DateTime date) {
     final days = DateTime.now().difference(date).inDays;
 
-    if (days <= 0) return 'Today';
-    if (days == 1) return 'Yesterday';
-    if (days < 30) return '$days days ago';
+    if (days <= 0) return 'Today'.tr;
+    if (days == 1) return 'Yesterday'.tr;
+    if (days < 30) return '{days} days ago'.trp({'days': days});
 
     return '${date.day}/${date.month}/${date.year}';
   }

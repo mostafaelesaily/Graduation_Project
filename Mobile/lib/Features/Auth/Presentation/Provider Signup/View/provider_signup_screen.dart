@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:medlink/Core/Shared/input_field.dart';
@@ -65,7 +66,7 @@ class _ProviderSignupState extends State<ProviderSignup> {
 
   String? _requiredValidator(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'This field is required';
+      return 'This field is required'.tr;
     }
 
     return null;
@@ -102,8 +103,8 @@ class _ProviderSignupState extends State<ProviderSignup> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Step 2 of 3',
+            Text(
+              'Step 2 of 3'.tr,
               style: TextStyle(
                 color: ColorsManager.primaryColor,
                 fontSize: 14,
@@ -113,16 +114,17 @@ class _ProviderSignupState extends State<ProviderSignup> {
             const SizedBox(height: 8),
 
             Text(
-              'Service & Verification Details',
+              'Service & Verification Details'.tr,
               style: TextStyles.authTitle.copyWith(
                 color: ColorsManager.textDark,
               ),
             ),
             const SizedBox(height: 8),
 
-            const Text(
-              'Provide your service information and official '
-              'business documents.',
+            Text(
+              ('Provide your service information and official '
+                      'business documents.')
+                  .tr,
               style: TextStyles.fadedText,
             ),
             const SizedBox(height: 25),
@@ -132,8 +134,8 @@ class _ProviderSignupState extends State<ProviderSignup> {
 
             InputField(
               controller: _serviceNameController,
-              labelText: 'Service Name',
-              hintText: 'e.g. Al Nour Medical Center',
+              labelText: 'Service Name'.tr,
+              hintText: 'e.g. Al Nour Medical Center'.tr,
               isRequired: true,
               validator: _requiredValidator,
             ),
@@ -141,8 +143,8 @@ class _ProviderSignupState extends State<ProviderSignup> {
 
             InputField(
               controller: _locationController,
-              labelText: 'Location',
-              hintText: 'e.g. Cairo',
+              labelText: 'Location'.tr,
+              hintText: 'e.g. Cairo'.tr,
               isRequired: true,
               validator: _requiredValidator,
             ),
@@ -150,7 +152,7 @@ class _ProviderSignupState extends State<ProviderSignup> {
 
             InputField(
               controller: _phoneController,
-              labelText: 'Service Contact Phone',
+              labelText: 'Service Contact Phone'.tr,
               hintText: '+20 2 1234 5678',
               isRequired: true,
               validator: _requiredValidator,
@@ -163,8 +165,8 @@ class _ProviderSignupState extends State<ProviderSignup> {
                 Expanded(
                   child: InputField(
                     controller: _postalController,
-                    labelText: 'Postal Code',
-                    hintText: 'e.g. 11511',
+                    labelText: 'Postal Code'.tr,
+                    hintText: 'e.g. 11511'.tr,
                     isRequired: true,
                     validator: _requiredValidator,
                   ),
@@ -173,7 +175,7 @@ class _ProviderSignupState extends State<ProviderSignup> {
                 Expanded(
                   child: InputField(
                     controller: _taxController,
-                    labelText: 'Tax Number',
+                    labelText: 'Tax Number'.tr,
                     hintText: 'e.g. 123-456-789',
                     isRequired: true,
                     validator: _requiredValidator,
@@ -194,8 +196,8 @@ class _ProviderSignupState extends State<ProviderSignup> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Service Type *',
+        Text(
+          'Service Type *'.tr,
           style: TextStyle(
             color: ColorsManager.textDark,
             fontSize: 12,
@@ -211,7 +213,7 @@ class _ProviderSignupState extends State<ProviderSignup> {
               isExpanded: true,
               dropdownColor: Colors.white,
               decoration: InputDecoration(
-                hintText: 'Select service type',
+                hintText: 'Select service type'.tr,
                 hintStyle: TextStyles.fadedText,
                 filled: true,
                 fillColor: Colors.white,
@@ -236,7 +238,7 @@ class _ProviderSignupState extends State<ProviderSignup> {
                 return DropdownMenuItem<int>(
                   value: ProviderSignupCubit.serviceTypes.indexOf(type),
                   child: Text(
-                    type,
+                    type.tr,
                     style: const TextStyle(
                       color: ColorsManager.textDark,
                       fontSize: 14,
@@ -249,7 +251,7 @@ class _ProviderSignupState extends State<ProviderSignup> {
                   : _cubit.selectServiceType,
               validator: (value) {
                 if (value == null) {
-                  return 'Please select a service type';
+                  return 'Please select a service type'.tr;
                 }
                 return null;
               },
@@ -279,8 +281,8 @@ class _ProviderSignupState extends State<ProviderSignup> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'License Document *',
+            Text(
+              'License Document *'.tr,
               style: TextStyle(
                 color: ColorsManager.textDark,
                 fontSize: 12,
@@ -327,7 +329,7 @@ class _ProviderSignupState extends State<ProviderSignup> {
                     const SizedBox(height: 10),
 
                     Text(
-                      file?.name ?? 'Upload your medical license',
+                      file?.name ?? 'Upload your medical license'.tr,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: ColorsManager.textDark,
@@ -339,7 +341,7 @@ class _ProviderSignupState extends State<ProviderSignup> {
 
                     Text(
                       file == null
-                          ? 'PDF, JPG or PNG, up to 10 MB'
+                          ? 'PDF, JPG or PNG, up to 10 MB'.tr
                           : '${(state.licenseSize! / (1024 * 1024)).toStringAsFixed(2)} MB',
                       style: TextStyles.fadedText,
                     ),
@@ -356,10 +358,10 @@ class _ProviderSignupState extends State<ProviderSignup> {
                       ),
                       child: Text(
                         state.isPickingFile
-                            ? 'Selecting...'
+                            ? 'Selecting...'.tr
                             : file == null
-                            ? 'Choose File'
-                            : 'Change File',
+                            ? 'Choose File'.tr
+                            : 'Change File'.tr,
                         style: TextStyles.buttonText,
                       ),
                     ),

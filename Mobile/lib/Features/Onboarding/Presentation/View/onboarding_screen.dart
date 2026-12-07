@@ -1,3 +1,5 @@
+import 'package:medlink/Core/Localization/app_language.dart';
+import 'package:medlink/Core/Localization/language_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -72,7 +74,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   spacing: 6.w,
                   children: [
                     Text(
-                      _isLast ? 'Get Started' : 'Continue',
+                      _isLast ? 'Get Started'.tr : 'Continue'.tr,
                       style: TextStyles.buttonText,
                     ),
                     Icon(Icons.arrow_forward, size: 16.w, color: Colors.white),
@@ -85,8 +87,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
-                    'Already have an account? ',
+                  Text(
+                    'Already have an account? '.tr,
                     style: TextStyle(
                       fontSize: 12,
                       color: ColorsManager.fadedText,
@@ -100,8 +102,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       visualDensity: VisualDensity.compact,
                     ),
                     onPressed: () => context.goNamed('login'),
-                    child: const Text(
-                      'Log In',
+                    child: Text(
+                      'Log In'.tr,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -141,15 +143,16 @@ class _Header extends StatelessWidget {
                 child: Image.asset('assets/logo/logo.png', fit: BoxFit.contain),
               ),
               Text(
-                'Your Health. Our Connection.',
+                'Your Health. Our Connection.'.tr,
                 style: TextStyles.fadedText.copyWith(fontSize: 10),
               ),
             ],
           ),
+          const LanguageButton(),
           TextButton(
             onPressed: onSkip,
-            child: const Text(
-              'Skip',
+            child: Text(
+              'Skip'.tr,
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,

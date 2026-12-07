@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -82,7 +83,7 @@ class _AiNavigatorCardState extends State<AiNavigatorCard> {
               SizedBox(width: 10.w),
               Expanded(
                 child: Text(
-                  'MedLink AI Navigator',
+                  'MedLink AI Navigator'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -125,8 +126,8 @@ class _AiNavigatorCardState extends State<AiNavigatorCard> {
                       isDense: true,
                       border: InputBorder.none,
                       hintText: _aiEnabled
-                          ? 'Describe symptoms, specialty...'
-                          : 'Search doctors, clinics...',
+                          ? 'Describe symptoms, specialty...'.tr
+                          : 'Search doctors, clinics...'.tr,
                       hintStyle: TextStyle(
                         color: ColorsManager.fadedText,
                         fontSize: 14.sp,
@@ -162,7 +163,7 @@ class _AiNavigatorCardState extends State<AiNavigatorCard> {
             children: [
               for (final label in _quickActions)
                 ActionChip(
-                  label: Text(label),
+                  label: Text(label.tr),
                   labelStyle: TextStyle(
                     color: ColorsManager.primaryColor,
                     fontSize: 13.sp,
@@ -172,8 +173,8 @@ class _AiNavigatorCardState extends State<AiNavigatorCard> {
                   side: BorderSide(color: ColorsManager.cardBorder),
                   shape: const StadiumBorder(),
                   onPressed: () {
-                    _controller.text = label
-                        .substring(label.indexOf(' ') + 1)
+                    _controller.text = label.tr
+                        .substring(label.tr.indexOf(' ') + 1)
                         .trim();
                     _controller.selection = TextSelection.collapsed(
                       offset: _controller.text.length,
@@ -205,7 +206,7 @@ class _ToggleButton extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
           child: Text(
-            'Toggle AI',
+            'Toggle AI'.tr,
             style: TextStyle(
               color: enabled ? Colors.white : ColorsManager.primaryColor,
               fontSize: 13.sp,

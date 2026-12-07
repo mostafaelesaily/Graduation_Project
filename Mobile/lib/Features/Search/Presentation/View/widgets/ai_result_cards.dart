@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -20,15 +21,15 @@ class AiProviderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _ResultCard(
-      tag: 'Verified on MedLink',
+      tag: 'Verified on MedLink'.tr,
       tagIcon: Icons.verified_outlined,
       title: provider.serviceName,
       address: provider.address,
       actions: Row(
         children: [
-          Expanded(child: _button('View Profile', onViewProfile)),
+          Expanded(child: _button('View Profile'.tr, onViewProfile)),
           SizedBox(width: 10.w),
-          Expanded(child: _button('Book Visit', onBook, filled: true)),
+          Expanded(child: _button('Book Visit'.tr, onBook, filled: true)),
         ],
       ),
     );
@@ -50,7 +51,7 @@ class AiExternalPlaceCard extends StatelessWidget {
 
     if (!opened) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not open this on your phone.')),
+        SnackBar(content: Text('Could not open this on your phone.'.tr)),
       );
     }
   }
@@ -61,7 +62,7 @@ class AiExternalPlaceCard extends StatelessWidget {
     final address = place.address ?? '';
 
     return _ResultCard(
-      tag: 'Outside MedLink - not verified',
+      tag: 'Outside MedLink - not verified'.tr,
       tagIcon: Icons.info_outline,
       title: place.name,
       subtitle: place.type ?? place.category,
@@ -71,7 +72,7 @@ class AiExternalPlaceCard extends StatelessWidget {
           if (phone.isNotEmpty) ...[
             Expanded(
               child: _button(
-                'Call',
+                'Call'.tr,
                 () => _open(context, Uri(scheme: 'tel', path: phone)),
               ),
             ),
@@ -79,7 +80,7 @@ class AiExternalPlaceCard extends StatelessWidget {
           ],
           Expanded(
             child: _button(
-              'Find on Maps',
+              'Find on Maps'.tr,
               // Searched by name, as the link from the AI may not be real.
               () => _open(
                 context,

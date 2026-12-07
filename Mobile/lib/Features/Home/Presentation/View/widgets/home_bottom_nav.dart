@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -128,7 +129,7 @@ class _NavButton extends StatelessWidget {
             ),
             SizedBox(height: 3.h),
             Text(
-              item.label,
+              item.label.tr,
               style: TextStyle(
                 color: color,
                 fontSize: 12.sp,

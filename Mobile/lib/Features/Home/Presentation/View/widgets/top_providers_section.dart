@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -25,7 +26,7 @@ class TopProvidersSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Top Verified Providers',
+          'Top Verified Providers'.tr,
           style: TextStyle(
             color: ColorsManager.textDark,
             fontSize: 20.sp,
@@ -34,7 +35,7 @@ class TopProvidersSection extends StatelessWidget {
         ),
         SizedBox(height: 2.h),
         Text(
-          'Verified providers around Cairo',
+          'Verified providers around Cairo'.tr,
           style: TextStyle(color: ColorsManager.fadedText, fontSize: 14.sp),
         ),
         SizedBox(height: 12.h),
@@ -52,13 +53,13 @@ class TopProvidersSection extends StatelessWidget {
       return Center(
         child: TextButton(
           onPressed: onRetry,
-          child: const Text('Could not load providers. Tap to retry.'),
+          child: Text('Could not load providers. Tap to retry.'.tr),
         ),
       );
     }
 
     if (providers.isEmpty) {
-      return const Center(child: Text('No providers found.'));
+      return Center(child: Text('No providers found.'.tr));
     }
 
     return ListView.separated(
@@ -149,7 +150,7 @@ class _ProviderCard extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Book Slot',
+                'Book Slot'.tr,
                 style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold),
               ),
             ),

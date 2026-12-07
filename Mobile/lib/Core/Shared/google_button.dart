@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -48,8 +49,8 @@ class GoogleButton extends StatelessWidget {
                 height: 16.w,
               ),
               SizedBox(width: 10.w),
-              const Text(
-                'Continue with Google',
+              Text(
+                'Continue with Google'.tr,
                 style: TextStyle(
                   color: Colors.black,
                   fontSize: 12,

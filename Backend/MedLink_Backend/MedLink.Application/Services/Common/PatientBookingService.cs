@@ -65,7 +65,12 @@ namespace MedLink.Application.Services.Common
             if (dto.BookingDate == default)
                 throw new BadRequestException("Booking date is required.");
 
-            if (dto.BookingDate <= DateTime.UtcNow)
+            // Normalize the client value to UTC once, before any comparison or
+            // persistence, so creation, availability and the conflict check all
+            // operate on the same instant and the value is not converted twice.
+            var bookingDateUtc = NormalizeBookingDateToUtc(dto.BookingDate);
+
+            if (bookingDateUtc <= DateTime.UtcNow)
                 throw new BadRequestException("Booking date must be in the future.");
 
             var provider = await unitOfWork.Repository<ProviderProfile>().GetByIdAsync(dto.ProviderProfileId);
@@ -82,13 +87,13 @@ namespace MedLink.Application.Services.Common
             {
                 for (int attempt = 0; attempt < 2; attempt++)
                 {
-                    await ExpireOverdueBookingsAsync(dto.ProviderProfileId, dto.BookingDate, DateTime.UtcNow);
+                    await ExpireOverdueBookingsAsync(dto.ProviderProfileId, bookingDateUtc, DateTime.UtcNow);
 
                     // Determine whether an overdue Pending booking is still persisted.
                     // If expiration failed because another operation changed it, this
                     // lookup returns null and the subsequent conflict check determines
                     // the actual persisted status.
-                    var overdueSpec = new OverduePendingBookingsSpecification(dto.ProviderProfileId, dto.BookingDate, DateTime.UtcNow);
+                    var overdueSpec = new OverduePendingBookingsSpecification(dto.ProviderProfileId, bookingDateUtc, DateTime.UtcNow);
                     var overdueBooking = await unitOfWork.Repository<Booking>().FindAsync(overdueSpec);
                     if (overdueBooking is not null)
                     {
@@ -100,12 +105,12 @@ namespace MedLink.Application.Services.Common
                         throw new ConflictException("The requested booking slot is not available.");
                     }
 
-                    if (!await IsWithinConfiguredAvailabilityAsync(dto.ProviderProfileId, dto.BookingDate))
+                    if (!await IsWithinConfiguredAvailabilityAsync(dto.ProviderProfileId, bookingDateUtc))
                     {
                         throw new ConflictException("The requested booking time is outside provider availability.");
                     }
 
-                    var conflictSpec = new BookingConflictSpecification(dto.ProviderProfileId, dto.BookingDate);
+                    var conflictSpec = new BookingConflictSpecification(dto.ProviderProfileId, bookingDateUtc);
                     var existing = await unitOfWork.Repository<Booking>().FindAsync(conflictSpec);
                     if (existing is not null)
                         throw new ConflictException("The requested booking slot is not available.");
@@ -114,7 +119,7 @@ namespace MedLink.Application.Services.Common
                     {
                         UserId = userId,
                         ProviderProfileId = dto.ProviderProfileId,
-                        BookingDate = dto.BookingDate,
+                        BookingDate = bookingDateUtc,
                         Status = BookingStatus.Pending,
                         CreatedAt = DateTime.UtcNow
                     };
@@ -178,16 +183,21 @@ namespace MedLink.Application.Services.Common
             return mapper.Map<GetBookingDto>(booking);
         }
 
-        public async Task<PaginatedResultDto<GetBookingDto>> GetMyBookingsAsync(string userId, int pageNumber, int pageSize)
+        public async Task<PaginatedResultDto<GetBookingDto>> GetMyBookingsAsync(string userId, int pageNumber, int pageSize, string? filter = null)
         {
-            var cacheKey = $"Get_MyBookings_userId:{userId}_pageNum:{pageNumber}_pageSize:{pageSize}";
+            var normalizedFilter = string.IsNullOrWhiteSpace(filter) ? null : filter.Trim();
+
+            if (normalizedFilter is not null && normalizedFilter != "today" && normalizedFilter != "next7days")
+                throw new BadRequestException("Unsupported booking filter.");
+
+            var cacheKey = $"Get_MyBookings_userId:{userId}_pageNum:{pageNumber}_pageSize:{pageSize}_filter:{normalizedFilter ?? "all"}";
 
             return await cacheService.GetOrSetAsync(cacheKey, async () =>
             {
-                var countSpec = new BookingsByUserSpecification(userId);
+                var countSpec = new BookingsByUserSpecification(userId, normalizedFilter);
                 var totalCount = await unitOfWork.Repository<Booking>().CountAsync(countSpec);
 
-                var pagedSpec = new BookingsByUserSpecification(userId, pageNumber, pageSize);
+                var pagedSpec = new BookingsByUserSpecification(userId, normalizedFilter, pageNumber, pageSize);
                 var list = await unitOfWork.Repository<Booking>().GetAllAsync(pagedSpec);
 
                 return new PaginatedResultDto<GetBookingDto>
@@ -249,6 +259,16 @@ namespace MedLink.Application.Services.Common
             if (booking.Status == BookingStatus.Cancelled)
                 throw new ConflictException("Booking is already cancelled.");
 
+            // Cancellation is allowed only when at least 24 hours remain before
+            // the scheduled booking. Bookings in the past (or closer than 24 hours)
+            // are rejected before any state change, slot release, cache invalidation
+            // or notification happens.
+            var timeUntilBooking = booking.BookingDate - DateTime.UtcNow;
+            if (timeUntilBooking < TimeSpan.FromHours(24))
+            {
+                throw new ConflictException("Cancellation is allowed only when at least 24 hours remain before the booking.");
+            }
+
             booking.Status = BookingStatus.Cancelled;
             unitOfWork.Repository<Booking>().Update(booking);
             try
@@ -291,6 +311,10 @@ namespace MedLink.Application.Services.Common
 
         public async Task<bool> CheckAvailabilityAsync(Guid providerProfileId, DateTime bookingDate)
         {
+            // Apply the exact same normalization as booking creation so the
+            // availability answer matches what a subsequent booking would do.
+            bookingDate = NormalizeBookingDateToUtc(bookingDate);
+
             if (bookingDate <= DateTime.UtcNow)
                 return false;
 
@@ -349,6 +373,20 @@ namespace MedLink.Application.Services.Common
             }
 
             return expiredCount;
+        }
+
+        // BookingDate has no timezone of its own. Local values are converted
+        // exactly once; values without any timezone information are rejected
+        // rather than silently being treated as UTC, which would shift the slot.
+        private static DateTime NormalizeBookingDateToUtc(DateTime bookingDate)
+        {
+            return bookingDate.Kind switch
+            {
+                DateTimeKind.Utc => bookingDate,
+                DateTimeKind.Local => bookingDate.ToUniversalTime(),
+                _ => throw new BadRequestException(
+                    "Booking date must include a timezone offset (for example, '2026-01-01T09:00:00Z' or '2026-01-01T09:00:00+02:00').")
+            };
         }
 
         private async Task<bool> IsWithinConfiguredAvailabilityAsync(Guid providerProfileId, DateTime bookingDate)

@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Shared/auth_button.dart';
@@ -87,7 +88,7 @@ class _AppointmentDetailsSheetState extends State<AppointmentDetailsSheet> {
         minLines: 2,
         maxLines: 5,
         decoration: InputDecoration(
-          labelText: 'Notes',
+          labelText: 'Notes'.tr,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(16.r)),
         ),
       ),
@@ -96,7 +97,7 @@ class _AppointmentDetailsSheetState extends State<AppointmentDetailsSheet> {
           context,
           AppointmentSheetResult.saveNotes(_notes.text.trim()),
         ),
-        text: 'Save Notes',
+        text: 'Save Notes'.tr,
       ),
       TextButton(
         onPressed: () async {
@@ -106,7 +107,7 @@ class _AppointmentDetailsSheetState extends State<AppointmentDetailsSheet> {
           }
         },
         style: TextButton.styleFrom(foregroundColor: Colors.red),
-        child: const Text('Cancel Appointment'),
+        child: Text('Cancel Appointment'.tr),
       ),
     ];
   }
@@ -132,17 +133,17 @@ Future<bool> confirmCancelAppointment(BuildContext context) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Cancel appointment?'),
-      content: const Text('This cannot be undone.'),
+      title: Text('Cancel appointment?'.tr),
+      content: Text('This cannot be undone.'.tr),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text('Keep'),
+          child: Text('Keep'.tr),
         ),
         TextButton(
           onPressed: () => Navigator.pop(context, true),
           style: TextButton.styleFrom(foregroundColor: Colors.red),
-          child: const Text('Cancel it'),
+          child: Text('Cancel it'.tr),
         ),
       ],
     ),

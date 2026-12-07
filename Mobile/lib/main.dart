@@ -1,5 +1,7 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -37,9 +39,11 @@ Future<void> main() async {
     serverClientId: 'http://944174502713-kkm5rbhv1n2orp3jlh6nlpm8l31udfj4.apps.googleusercontent.com/',
   );
 
+  await AppLanguage.load();
+
   final dependencies = Dependencies();
 
-  runApp(MainApp(dependencies: dependencies));
+  runApp(_LanguageRefresher(child: MainApp(dependencies: dependencies)));
 }
 
 class MainApp extends StatelessWidget {
@@ -125,6 +129,9 @@ class MainApp extends StatelessWidget {
           ],
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
+            locale: AppLanguage.locale.value,
+            supportedLocales: const [Locale('en'), Locale('ar')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
             routerConfig: AppRouter.router,
             theme: ThemeData(
               progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -141,4 +148,41 @@ class MainApp extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Rebuilds every widget when the language changes, without losing the
+/// current screen or what was typed in it.
+class _LanguageRefresher extends StatefulWidget {
+  final Widget child;
+
+  const _LanguageRefresher({required this.child});
+
+  @override
+  State<_LanguageRefresher> createState() => _LanguageRefresherState();
+}
+
+class _LanguageRefresherState extends State<_LanguageRefresher> {
+  @override
+  void initState() {
+    super.initState();
+    AppLanguage.locale.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    AppLanguage.locale.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    void markDirty(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(markDirty);
+    }
+
+    (context as Element).visitChildren(markDirty);
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

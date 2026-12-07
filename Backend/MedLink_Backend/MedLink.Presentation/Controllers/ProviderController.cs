@@ -10,8 +10,8 @@ using System.Threading.Tasks;
 namespace MedLink.Presentation.Controllers
 {
     // Provider-management actions: availability configuration and
-    // booking review/approval/rejection for the provider's own profile.
-    // Cancelling a booking is a patient-only action (see BookingController).
+    // booking review/approval/rejection/completion/cancellation for the
+    // provider's own profile.
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
@@ -50,18 +50,29 @@ namespace MedLink.Presentation.Controllers
 
         // ----- Booking management -----
 
+        // GET api/Provider/bookings/my?pageNum=1&pageSize=10&fromDate=2026-12-06&toDate=2026-12-13&search=Ahmed
         [HttpGet("bookings/my")]
         [Authorize(Roles = Roles.Provider)]
         public async Task<IActionResult> GetMyBookings(
             [FromQuery] int pageNum = 1,
             [FromQuery] int pageSize = 10,
+            [FromQuery] DateTime? fromDate = null,
+            [FromQuery] DateTime? toDate = null,
+            [FromQuery] string? search = null,
             [FromQuery] string? filter = null,
             [FromQuery] DateTime? startDate = null,
-            [FromQuery] DateTime? endDate = null,
-            [FromQuery] string? search = null)
+            [FromQuery] DateTime? endDate = null)
         {
+            // fromDate/toDate are the documented names; startDate/endDate remain
+            // as aliases so existing callers keep working.
             var result = await bookingService.GetMyBookingsAsync(
-                CurrentUserId, pageNum, pageSize, filter, startDate, endDate, search);
+                CurrentUserId,
+                pageNum,
+                pageSize,
+                filter,
+                fromDate ?? startDate,
+                toDate ?? endDate,
+                search);
             return Ok(result);
         }
 
@@ -109,6 +120,22 @@ namespace MedLink.Presentation.Controllers
         public async Task<IActionResult> RejectBooking([FromRoute] Guid bookingId)
         {
             await bookingService.RejectBookingAsync(bookingId, CurrentUserId);
+            return NoContent();
+        }
+
+        [HttpPatch("bookings/{bookingId:guid}/complete")]
+        [Authorize(Roles = Roles.Provider)]
+        public async Task<IActionResult> CompleteBooking([FromRoute] Guid bookingId)
+        {
+            var result = await bookingService.CompleteBookingAsync(bookingId, CurrentUserId);
+            return Ok(result);
+        }
+
+        [HttpPatch("bookings/{bookingId:guid}/cancel")]
+        [Authorize(Roles = Roles.Provider)]
+        public async Task<IActionResult> CancelBooking([FromRoute] Guid bookingId)
+        {
+            await bookingService.CancelBookingAsync(bookingId, CurrentUserId);
             return NoContent();
         }
     }

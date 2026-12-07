@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -31,7 +32,7 @@ class AppointmentsScreen extends StatelessWidget {
             color: Colors.white,
             border: Border(bottom: BorderSide(color: ColorsManager.cardBorder)),
           ),
-          child: HomeHeader(title: 'Appointments', onProfileTap: onProfileTap),
+          child: HomeHeader(title: 'Appointments'.tr, onProfileTap: onProfileTap),
         ),
         Expanded(
           child: Padding(
@@ -55,9 +56,9 @@ class _Title extends StatelessWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        Text('Your Care Schedule', style: TextStyles.authTitle),
+        Text('Your Care Schedule'.tr, style: TextStyles.authTitle),
         Text(
-          'Track, prepare for, and manage your medical consultations',
+          'Track, prepare for, and manage your medical consultations'.tr,
           style: TextStyles.fadedText,
         ),
       ],
@@ -89,7 +90,7 @@ class _Filters extends StatelessWidget {
             mainAxisAlignment: .spaceAround,
             children: [
               _FiltersButton(
-                title: 'Upcoming',
+                title: 'Upcoming'.tr,
                 isChosen: chosenFilter == AppointmentFilter.upcoming,
                 onPressed: () {
                   context.read<AppointmentsCubit>().changeFilter(
@@ -98,7 +99,7 @@ class _Filters extends StatelessWidget {
                 },
               ),
               _FiltersButton(
-                title: 'Past Visits',
+                title: 'Past Visits'.tr,
                 isChosen: chosenFilter == AppointmentFilter.past,
                 onPressed: () {
                   context.read<AppointmentsCubit>().changeFilter(
@@ -107,7 +108,7 @@ class _Filters extends StatelessWidget {
                 },
               ),
               _FiltersButton(
-                title: 'Cancelled',
+                title: 'Cancelled'.tr,
                 isChosen: chosenFilter == AppointmentFilter.cancelled,
                 onPressed: () {
                   context.read<AppointmentsCubit>().changeFilter(
@@ -218,7 +219,7 @@ class _Appointments extends StatelessWidget {
     _showResult(
       context,
       error,
-      result.cancel ? 'Appointment cancelled.' : 'Notes saved.',
+      result.cancel ? 'Appointment cancelled.'.tr : 'Notes saved.'.tr,
     );
   }
 
@@ -229,7 +230,7 @@ class _Appointments extends StatelessWidget {
     final error = await cubit.cancel(appointment.id);
     if (!context.mounted) return;
 
-    _showResult(context, error, 'Appointment cancelled.');
+    _showResult(context, error, 'Appointment cancelled.'.tr);
   }
 
   void _showResult(BuildContext context, String? error, String success) {
@@ -242,7 +243,7 @@ class _Appointments extends StatelessWidget {
     }
 
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(success)));
+        .showSnackBar(SnackBar(content: Text(success.tr)));
   }
 
   /// The latest visit that took place and whose provider is known.
@@ -288,7 +289,7 @@ class _Appointments extends StatelessWidget {
     await launchUrl(
       Uri.https('calendar.google.com', '/calendar/render', {
         'action': 'TEMPLATE',
-        'text': 'Appointment with ${appointment.title}',
+        'text': 'Appointment with {name}'.trp({'name': appointment.title}),
         'dates': '${format(appointment.date)}/${format(end)}',
         'location': appointment.address,
       }),
@@ -321,12 +322,12 @@ class _Message extends StatelessWidget {
         children: [
           Text(
             hasError
-                ? 'Could not load your appointments.'
-                : 'No appointments here yet.',
+                ? 'Could not load your appointments.'.tr
+                : 'No appointments here yet.'.tr,
             style: TextStyles.fadedText,
           ),
           if (hasError)
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
+            TextButton(onPressed: onRetry, child: Text('Retry'.tr)),
         ],
       ),
     );

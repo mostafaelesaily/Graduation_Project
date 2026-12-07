@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -28,9 +29,9 @@ class AiSearchInputCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              _chip(Icons.auto_awesome, 'AI Search', highlighted: true),
+              _chip(Icons.auto_awesome, 'AI Search'.tr, highlighted: true),
               const Spacer(),
-              _chip(Icons.my_location, 'Near you'),
+              _chip(Icons.my_location, 'Near you'.tr),
             ],
           ),
           SizedBox(height: 12.h),
@@ -44,7 +45,7 @@ class AiSearchInputCard extends StatelessWidget {
             decoration: InputDecoration(
               border: InputBorder.none,
               isDense: true,
-              hintText: 'Example: my knee has been hurting for 2 weeks',
+              hintText: 'Example: my knee has been hurting for 2 weeks'.tr,
               hintStyle: TextStyle(
                 color: ColorsManager.fadedText,
                 fontSize: 15.sp,
@@ -59,7 +60,7 @@ class AiSearchInputCard extends StatelessWidget {
               onPressed: isLoading ? null : onSubmit,
               icon: Icon(Icons.search, size: 20.sp),
               label: Text(
-                isLoading ? 'Searching...' : 'Find providers',
+                isLoading ? 'Searching...'.tr : 'Find providers'.tr,
                 style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(

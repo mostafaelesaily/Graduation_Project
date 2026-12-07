@@ -43,9 +43,10 @@ namespace MedLink.Presentation.Controllers
         [HttpGet("my")]
         public async Task<IActionResult> GetMyBookings(
             [FromQuery] int pageNum = 1,
-            [FromQuery] int pageSize = 10)
+            [FromQuery] int pageSize = 10,
+            [FromQuery] string? filter = null)
         {
-            var result = await bookingService.GetMyBookingsAsync(CurrentUserId, pageNum, pageSize);
+            var result = await bookingService.GetMyBookingsAsync(CurrentUserId, pageNum, pageSize, filter);
             return Ok(result);
         }
 

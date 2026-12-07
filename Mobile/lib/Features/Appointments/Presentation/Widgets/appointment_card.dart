@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Shared/auth_button.dart';
@@ -70,13 +71,13 @@ class AppointmentCard extends StatelessWidget {
               Expanded(
                 child: AuthButton(
                   onPressed: onViewDetails,
-                  text: 'View Details',
+                  text: 'View Details'.tr,
                 ),
               ),
               if (onAddToCalendar != null)
                 _ActionIcon(
                   icon: Icons.event_available_outlined,
-                  tooltip: 'Add to calendar',
+                  tooltip: 'Add to calendar'.tr,
                   onTap: onAddToCalendar!,
                 ),
               if (onEditNotes != null && onCancel != null)
@@ -140,32 +141,32 @@ class AppointmentStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, icon, color) = switch (status) {
       AppointmentStatus.pending => (
-        'Pending',
+        'Pending'.tr,
         Icons.schedule,
         const Color(0xFFB45309),
       ),
       AppointmentStatus.confirmed => (
-        'Confirmed',
+        'Confirmed'.tr,
         Icons.check_circle_outline,
         const Color(0xFF059669),
       ),
       AppointmentStatus.completed => (
-        'Completed',
+        'Completed'.tr,
         Icons.task_alt,
         AppointmentCard.primaryColor,
       ),
       AppointmentStatus.cancelled => (
-        'Cancelled',
+        'Cancelled'.tr,
         Icons.cancel_outlined,
         const Color(0xFFDC2626),
       ),
       AppointmentStatus.rejected => (
-        'Rejected',
+        'Rejected'.tr,
         Icons.block,
         const Color(0xFFDC2626),
       ),
       AppointmentStatus.expired => (
-        'Expired',
+        'Expired'.tr,
         Icons.timer_off_outlined,
         ColorsManager.fadedText,
       ),
@@ -272,8 +273,8 @@ class _AppointmentInfo extends StatelessWidget {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Text(
-                    'Directions ↱',
+                  child: Text(
+                    'Directions ↱'.tr,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: .w700,
@@ -386,11 +387,11 @@ class _MoreMenu extends StatelessWidget {
         icon: const Icon(Icons.more_vert, color: Color(0xFF66809F)),
         onSelected: (action) => action(),
         itemBuilder: (context) => [
-          PopupMenuItem(value: onEditNotes, child: const Text('Edit notes')),
+          PopupMenuItem(value: onEditNotes, child: Text('Edit notes'.tr)),
           PopupMenuItem(
             value: onCancel,
-            child: const Text(
-              'Cancel appointment',
+            child: Text(
+              'Cancel appointment'.tr,
               style: TextStyle(color: Colors.red),
             ),
           ),

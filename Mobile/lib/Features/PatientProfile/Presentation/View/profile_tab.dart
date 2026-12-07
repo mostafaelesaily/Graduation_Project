@@ -1,3 +1,5 @@
+import 'package:medlink/Core/Localization/app_language.dart';
+import 'package:medlink/Core/Localization/language_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -29,7 +31,7 @@ class ProfileTab extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
             children: [
               Text(
-                'My Profile',
+                'My Profile'.tr,
                 style: TextStyle(
                   color: ColorsManager.textDark,
                   fontSize: 26.sp,
@@ -47,11 +49,13 @@ class ProfileTab extends StatelessWidget {
                 )
               else
                 _buildError(context, state.errorMessage),
+              const Center(child: LanguageButton()),
+              SizedBox(height: 8.h),
               // Available even when the profile could not be loaded.
               OutlinedButton.icon(
                 onPressed: () => _logOut(context),
                 icon: const Icon(Icons.logout),
-                label: const Text('Log out'),
+                label: Text('Log out'.tr),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.red,
                   side: const BorderSide(color: Colors.red),
@@ -98,7 +102,7 @@ class ProfileTab extends StatelessWidget {
               ),
             ),
             Text(
-              'Patient account',
+              'Patient account'.tr,
               style: TextStyle(color: ColorsManager.fadedText, fontSize: 13.sp),
             ),
             SizedBox(height: 8.h),
@@ -109,7 +113,7 @@ class ProfileTab extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20.r),
               ),
               child: Text(
-                profile.isActive ? 'Profile active' : 'Profile inactive',
+                profile.isActive ? 'Profile active'.tr : 'Profile inactive'.tr,
                 style: TextStyle(
                   color: profile.isActive
                       ? ColorsManager.primaryColor
@@ -123,7 +127,7 @@ class ProfileTab extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => _edit(context, profile),
               icon: const Icon(Icons.edit_outlined),
-              label: const Text('Edit Profile'),
+              label: Text('Edit Profile'.tr),
               style: FilledButton.styleFrom(
                 backgroundColor: ColorsManager.primaryColor,
               ),
@@ -136,16 +140,16 @@ class ProfileTab extends StatelessWidget {
 
   Widget _buildDetails(PatientProfile profile) {
     return SectionCard(
-      title: 'Personal information',
+      title: 'Personal information'.tr,
       child: Column(
         spacing: 14.h,
         children: [
-          _buildRow(Icons.person_outline, 'Full name', profile.userName),
-          _buildRow(Icons.email_outlined, 'Email address', profile.email),
-          _buildRow(Icons.phone_outlined, 'Phone number', profile.phoneNumber),
+          _buildRow(Icons.person_outline, 'Full name'.tr, profile.userName),
+          _buildRow(Icons.email_outlined, 'Email address'.tr, profile.email),
+          _buildRow(Icons.phone_outlined, 'Phone number'.tr, profile.phoneNumber),
           _buildRow(
             Icons.language,
-            'Preferred language',
+            'Preferred language'.tr,
             profile.preferredLanguage,
           ),
         ],
@@ -190,13 +194,13 @@ class ProfileTab extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              message ?? 'Could not load your profile.',
+              (message ?? 'Could not load your profile.'.tr).tr,
               textAlign: TextAlign.center,
               style: TextStyle(color: ColorsManager.textDark, fontSize: 14.sp),
             ),
             TextButton(
               onPressed: () => context.read<PatientProfileCubit>().load(),
-              child: const Text('Try again'),
+              child: Text('Try again'.tr),
             ),
           ],
         ),
@@ -217,7 +221,7 @@ class ProfileTab extends StatelessWidget {
     );
 
     if (saved == true) {
-      messenger.showSnackBar(const SnackBar(content: Text('Profile updated.')));
+      messenger.showSnackBar(SnackBar(content: Text('Profile updated.'.tr)));
     }
   }
 
@@ -230,16 +234,16 @@ class ProfileTab extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Log out?'),
+        title: Text('Log out?'.tr),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Log out'),
+            child: Text('Log out'.tr),
           ),
         ],
       ),
