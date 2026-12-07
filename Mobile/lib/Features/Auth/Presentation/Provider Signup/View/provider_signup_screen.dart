@@ -1,17 +1,9 @@
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
-import 'package:http/http.dart';
-
 import 'package:medlink/Core/Shared/input_field.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
 import 'package:medlink/Core/Style/text_styles.dart';
 import 'package:medlink/Features/Auth/Data/models/register_request_model.dart';
-
 import 'package:medlink/Features/Auth/Presentation/Provider Signup/Cubit/provider_signup_cubit.dart';
 import 'package:medlink/Features/Auth/Presentation/Provider Signup/Cubit/provider_signup_state.dart';
 import 'package:medlink/Features/Auth/Widgets/verification_scaffold.dart';
@@ -51,23 +43,23 @@ class _ProviderSignupState extends State<ProviderSignup> {
 
     if (!_formKey.currentState!.validate()) return false;
 
-    // RegisterRequestModel model = RegisterRequestModel(
-    //   name: widget.model!.name,
-    //   email: widget.model!.email,
-    //   phone: widget.model!.phone,
-    //   password: widget.model!.password,
-    //   accountRole: widget.model!.accountRole,
-    //   serviceName: _serviceNameController.text,
-    //   location: _locationController.text,
-    //   serviceContactPhone: _phoneController.text,
-    //   postalCode: _postalController.text,
-    //   taxNumber: _taxController.text,
-    //   nationalIdNumber: widget.model!.nationalIdNumber,
-    //   serviceType: _cubit.state.selectedServiceType,
-    //   licenseFile: _cubit.state.licenseFile!,
-    // );
+    RegisterRequestModel model = RegisterRequestModel(
+      name: widget.model.name,
+      email: widget.model.email,
+      phone: widget.model.phone,
+      password: widget.model.password,
+      accountRole: widget.model.accountRole,
+      serviceName: _serviceNameController.text,
+      location: _locationController.text,
+      serviceContactPhone: _phoneController.text,
+      postalCode: _postalController.text,
+      taxNumber: _taxController.text,
+      nationalIdNumber: widget.model.nationalIdNumber,
+      serviceType: _cubit.state.selectedServiceType,
+      licenseFile: _cubit.state.licenseFile!,
+    );
 
-    // await _cubit.signup(model, _cubit.state.licenseFile!);
+    await _cubit.signup(model, _cubit.state.licenseFile!);
     return true;
   }
 
@@ -214,7 +206,7 @@ class _ProviderSignupState extends State<ProviderSignup> {
 
         BlocBuilder<ProviderSignupCubit, ProviderSignupState>(
           builder: (context, state) {
-            return DropdownButtonFormField<String>(
+            return DropdownButtonFormField<int>(
               value: state.selectedServiceType,
               isExpanded: true,
               dropdownColor: Colors.white,
@@ -241,8 +233,8 @@ class _ProviderSignupState extends State<ProviderSignup> {
                 color: ColorsManager.primaryColor,
               ),
               items: ProviderSignupCubit.serviceTypes.map((type) {
-                return DropdownMenuItem<String>(
-                  value: type,
+                return DropdownMenuItem<int>(
+                  value: ProviderSignupCubit.serviceTypes.indexOf(type),
                   child: Text(
                     type,
                     style: const TextStyle(

@@ -43,6 +43,8 @@ class SearchRemoteDataSource {
       throw const FormatException('Invalid search response format');
     }
 
+    print(decoded);
+
     final results = SearchResultModel(
       databaseProviders: decoded['results']['medlinkProviders'],
       externalProviders: decoded['results']['externalProviders'],

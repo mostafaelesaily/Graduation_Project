@@ -1,60 +1,66 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
 import 'package:medlink/Features/ProviderProfile/Domain/Entites/provider_details.dart';
 import 'package:medlink/Features/ProviderProfile/Presentation/View/widgets/section_card.dart';
+import 'package:medlink/Features/Review/Data/Models/review_model.dart';
+import 'package:medlink/Features/Review/Domain/Entities/review_entity.dart';
+import 'package:medlink/Features/Review/Presentaion/Cubit/review_cubit.dart';
+import 'package:medlink/Features/Review/Presentaion/Cubit/review_state.dart';
 
 class ReviewsSection extends StatelessWidget {
-  final ProviderDetails details;
-
-  const ReviewsSection({super.key, required this.details});
+  const ReviewsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final reviews = [...details.reviews]
-      ..sort(
-        (a, b) => (b.date ?? DateTime(0)).compareTo(a.date ?? DateTime(0)),
-      );
-
-    return SectionCard(
-      title: 'Patient Reviews',
-      child: reviews.isEmpty
-          ? Text('No reviews yet.', style: _faded)
-          : Column(
-              children: [
-                Row(
+    return BlocBuilder<ReviewCubit, ReviewState>(
+      builder: (context, state) {
+        return SectionCard(
+          title: 'Patient Reviews',
+          child: state.reviews != null || state.reviews!.data != []
+              ? Text('No reviews yet.', style: _faded)
+              : Column(
                   children: [
-                    Text(
-                      details.averageRating.toStringAsFixed(1),
-                      style: TextStyle(
-                        color: ColorsManager.textDark,
-                        fontSize: 28.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          state.reviews!.averageRating.toStringAsFixed(1),
+                          style: TextStyle(
+                            color: ColorsManager.textDark,
+                            fontSize: 28.sp,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Icon(
+                          Icons.star_rounded,
+                          color: ColorsManager.star,
+                          size: 28.sp,
+                        ),
+                        const Spacer(),
+                        Text(
+                          '${state.reviews!.totalCount} ratings',
+                          style: _faded,
+                        ),
+                      ],
                     ),
-                    Icon(
-                      Icons.star_rounded,
-                      color: ColorsManager.star,
-                      size: 28.sp,
-                    ),
-                    const Spacer(),
-                    Text('${details.totalReviews} ratings', style: _faded),
+                    SizedBox(height: 8.h),
+                    for (var stars = 5; stars >= 1; stars--)
+                      _bar(stars, state.reviews!.data),
+                    SizedBox(height: 8.h),
+                    for (final review in state.reviews!.data.take(3))
+                      _review(review),
                   ],
                 ),
-                SizedBox(height: 8.h),
-                for (var stars = 5; stars >= 1; stars--)
-                  _bar(stars, reviews),
-                SizedBox(height: 8.h),
-                for (final review in reviews.take(3)) _review(review),
-              ],
-            ),
+        );
+      },
     );
   }
 
   TextStyle get _faded =>
       TextStyle(color: ColorsManager.fadedText, fontSize: 13.sp);
 
-  Widget _bar(int stars, List<ProviderReview> reviews) {
+  Widget _bar(int stars, List<ReviewEntity> reviews) {
     final share =
         reviews.where((r) => r.rating.round() == stars).length / reviews.length;
 
@@ -62,7 +68,10 @@ class ReviewsSection extends StatelessWidget {
       padding: EdgeInsets.only(bottom: 6.h),
       child: Row(
         children: [
-          SizedBox(width: 30.w, child: Text('$stars ★', style: _faded)),
+          SizedBox(
+            width: 30.w,
+            child: Text('$stars ★', style: _faded),
+          ),
           Expanded(
             child: LinearProgressIndicator(
               value: share,
@@ -103,8 +112,8 @@ class ReviewsSection extends StatelessWidget {
     return '${date.day}/${date.month}/${date.year}';
   }
 
-  Widget _review(ProviderReview review) {
-    final date = review.date;
+  Widget _review(ReviewEntity review) {
+    final date = review.createdAt;
 
     return Container(
       width: double.infinity,
@@ -119,30 +128,30 @@ class ReviewsSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 18.r,
-                backgroundColor: Colors.white,
-                child: Text(_initials(review.patientName), style: _faded),
-              ),
+              // CircleAvatar(
+              //   radius: 18.r,
+              //   backgroundColor: Colors.white,
+              //   child: Text(_initials(review.patientName), style: _faded),
+              // ),
               SizedBox(width: 10.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      review.patientName.isEmpty
-                          ? 'Patient'
-                          : review.patientName,
-                      style: TextStyle(
-                        color: ColorsManager.textDark,
-                        fontSize: 14.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    if (date != null) Text(_ago(date), style: _faded),
-                  ],
-                ),
-              ),
+              // Expanded(
+              //   child: Column(
+              //     crossAxisAlignment: CrossAxisAlignment.start,
+              //     children: [
+              //       Text(
+              //         review.patientName.isEmpty
+              //             ? 'Patient'
+              //             : review.patientName,
+              //         style: TextStyle(
+              //           color: ColorsManager.textDark,
+              //           fontSize: 14.sp,
+              //           fontWeight: FontWeight.bold,
+              //         ),
+              //       ),
+              //       if (date != null) Text(_ago(date), style: _faded),
+              //     ],
+              //   ),
+              // ),
               for (var i = 0; i < review.rating.round(); i++)
                 Icon(
                   Icons.star_rounded,

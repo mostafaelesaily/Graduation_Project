@@ -24,6 +24,8 @@ import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 import 'package:medlink/Features/PatientProfile/Domain/Repos/patient_profile_repository.dart';
 
 import 'package:medlink/Features/ProviderProfile/Domain/Repos/provider_repository.dart';
+import 'package:medlink/Features/Review/Domain/Repos/review_repository.dart';
+import 'package:medlink/Features/Review/Presentaion/Cubit/review_cubit.dart';
 
 import 'package:medlink/Features/Search/Domain/Repos/search_repository.dart';
 import 'package:medlink/Features/Search/Presentation/Cubit/search_cubit.dart';
@@ -75,6 +77,9 @@ class MainApp extends StatelessWidget {
           RepositoryProvider<ChatbotRepository>.value(
             value: dependencies.chatbotRepository,
           ),
+          RepositoryProvider<ReviewRepository>.value(
+            value: dependencies.reviewRepository,
+          ),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -113,13 +118,17 @@ class MainApp extends StatelessWidget {
               create: (context) =>
                   ChatbotCubit(repository: context.read<ChatbotRepository>()),
             ),
+            BlocProvider(
+              create: (context) =>
+                  ReviewCubit(context.read<ReviewRepository>()),
+            ),
           ],
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
             routerConfig: AppRouter.router,
             theme: ThemeData(
               progressIndicatorTheme: ProgressIndicatorThemeData(
-                color: ColorsManager.primaryColor,
+                color: Colors.white,
               ),
               textSelectionTheme: TextSelectionThemeData(
                 cursorColor: ColorsManager.primaryColor,

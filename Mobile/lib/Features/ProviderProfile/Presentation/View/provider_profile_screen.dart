@@ -14,11 +14,23 @@ import 'package:medlink/Features/ProviderProfile/Presentation/View/widgets/profi
 import 'package:medlink/Features/ProviderProfile/Presentation/View/widgets/rating_chips.dart';
 import 'package:medlink/Features/ProviderProfile/Presentation/View/widgets/reviews_section.dart';
 import 'package:medlink/Features/ProviderProfile/Presentation/View/widgets/working_hours_section.dart';
+import 'package:medlink/Features/Review/Presentaion/Cubit/review_cubit.dart';
 
-class ProviderProfileScreen extends StatelessWidget {
+class ProviderProfileScreen extends StatefulWidget {
   final ProviderProfile profile;
 
   const ProviderProfileScreen({super.key, required this.profile});
+
+  @override
+  State<ProviderProfileScreen> createState() => _ProviderProfileScreenState();
+}
+
+class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<ReviewCubit>().getReviews();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +57,7 @@ class ProviderProfileScreen extends StatelessWidget {
             padding: EdgeInsets.all(16.w),
             children: [
               ProfileHeader(
-                profile: profile,
+                profile: widget.profile,
                 badges: RatingChips(state: state),
                 type: details?.type ?? '',
                 branchName: details?.branchName ?? '',
@@ -59,16 +71,17 @@ class ProviderProfileScreen extends StatelessWidget {
                   child: const Text('Could not load all details. Retry'),
                 ),
               if (details != null) AboutSection(details: details),
+
               LocationSection(
                 key: const ValueKey('location'),
-                address: profile.address,
+                address: widget.profile.address,
                 branchName: details?.branchName ?? '',
                 distanceInKm: state.distanceInKm,
                 footer: details == null
                     ? null
                     : WorkingHoursSummary(hours: details.workingHours),
               ),
-              if (details != null) ReviewsSection(details: details),
+              if (details != null) ReviewsSection(),
             ],
           );
         },
@@ -85,7 +98,7 @@ class ProviderProfileScreen extends StatelessWidget {
                 final button = AuthButton(
                   onPressed: () async {
                     final cubit = context.read<ProviderDetailsCubit>();
-                    await context.push('/book', extra: profile);
+                    await context.push('/book', extra: widget.profile);
                     // The shown time may have just been booked.
                     if (!cubit.isClosed) await cubit.load();
                   },
@@ -135,9 +148,11 @@ class ProviderProfileScreen extends StatelessWidget {
   /// Like "Today, 03:15 PM".
   String _slotLabel(DateTime slot) {
     final now = DateTime.now();
-    final days = DateTime(slot.year, slot.month, slot.day)
-        .difference(DateTime(now.year, now.month, now.day))
-        .inDays;
+    final days = DateTime(
+      slot.year,
+      slot.month,
+      slot.day,
+    ).difference(DateTime(now.year, now.month, now.day)).inDays;
     final day = switch (days) {
       0 => 'Today',
       1 => 'Tomorrow',

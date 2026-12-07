@@ -16,14 +16,10 @@ class HomeBottomNav extends StatelessWidget {
 
   static const List<_NavItem> _items = [
     _NavItem('Home', Icons.home_outlined, Icons.home_rounded),
-    _NavItem('Search', Icons.auto_awesome_outlined, Icons.auto_awesome),
+    _NavItem('AI Search', Icons.auto_awesome_outlined, Icons.auto_awesome),
     _NavItem('Appts', Icons.calendar_month_outlined, Icons.calendar_month),
     _NavItem('Records', Icons.shield_outlined, Icons.shield),
-    _NavItem(
-      'Profile',
-      Icons.manage_accounts_outlined,
-      Icons.manage_accounts,
-    ),
+    _NavItem('Profile', Icons.manage_accounts_outlined, Icons.manage_accounts),
   ];
 
   @override
@@ -87,7 +83,9 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? ColorsManager.primaryColor : ColorsManager.fadedText;
+    final color = selected
+        ? ColorsManager.primaryColor
+        : ColorsManager.fadedText;
 
     return InkWell(
       onTap: onTap,

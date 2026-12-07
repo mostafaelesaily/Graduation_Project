@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:medlink/Core/Style/colors_manager.dart';
 
@@ -9,6 +10,7 @@ import 'package:medlink/Features/Appointments/Domain/Entites/appointment.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_state.dart';
 import 'package:medlink/Features/Appointments/Presentation/View/appointments_screen.dart';
+import 'package:medlink/Features/Booking/Presentation/View/booking_screen.dart';
 
 import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 import 'package:medlink/Features/Home/Presentation/Cubit/home_state.dart';
@@ -19,6 +21,8 @@ import 'package:medlink/Features/Home/Presentation/View/widgets/home_tab.dart';
 
 import 'package:medlink/Features/PatientProfile/Presentation/Cubit/patient_profile_cubit.dart';
 import 'package:medlink/Features/PatientProfile/Presentation/View/profile_tab.dart';
+import 'package:medlink/Features/ProviderProfile/Domain/Entites/provider_profile.dart';
+import 'package:medlink/Features/Search/Presentation/Cubit/search_cubit.dart';
 
 import 'package:medlink/Features/Search/Presentation/View/search_tab.dart';
 
@@ -199,6 +203,38 @@ class _HomeScreenState extends State<HomeScreen> {
             searchQuery: state.searchQuery,
             longitude: location.longitude,
             latitude: location.latitude,
+            onSearchChanged: (newValue) {
+              context.read<SearchCubit>().search(
+                newValue,
+                location.latitude,
+                location.longitude,
+                10000,
+                1,
+                10,
+              );
+            },
+            onBook: (item) {
+              if (item.address == null || item.phone == null) return;
+
+              final profile = ProviderProfile(
+                id: item.id ?? '-1',
+                serviceName: item.name,
+                address: item.address!,
+                phoneNumber: item.phone!,
+              );
+              context.pushNamed('booking', extra: profile);
+            },
+            onResultTap: (item) {
+              if (item.address == null || item.phone == null) return;
+
+              final profile = ProviderProfile(
+                id: item.id ?? '-1',
+                serviceName: item.name,
+                address: item.address!,
+                phoneNumber: item.phone!,
+              );
+              context.pushNamed('providerProfile', extra: profile);
+            },
           );
         }
 

@@ -3,7 +3,7 @@ import 'package:file_picker/file_picker.dart';
 class RegisterRequest {
   final String accountRole;
   final PlatformFile? licenseFile;
-  final String? serviceType;
+  final int? serviceType;
   final String? serviceName;
   final String? serviceContactPhone;
   final String? postalCode;
