@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -35,7 +36,7 @@ class WorkingHoursSummary extends StatelessWidget {
             ),
           ),
           Text(
-            isOpenToday ? 'Open Today' : 'Closed Today',
+            isOpenToday ? 'Open Today'.tr : 'Closed Today'.tr,
             style: TextStyle(
               color: isOpenToday
                   ? ColorsManager.primaryColor
@@ -76,7 +77,7 @@ class WorkingHoursSummary extends StatelessWidget {
         last++;
       }
 
-      final name = last == day ? _days[day] : '${_days[day]} - ${_days[last]}';
+      final name = last == day ? _days[day].tr : '${_days[day].tr} - ${_days[last].tr}';
       lines.add('$name: $ranges');
       day = last + 1;
     }

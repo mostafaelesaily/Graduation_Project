@@ -91,8 +91,8 @@ class _InputFieldState extends State<InputField> {
                             style: IconButton.styleFrom(
                               minimumSize: Size(12.w, 12.w),
                               maximumSize: Size(30.w, 30.w),
-                              padding: EdgeInsets.only(
-                                right: 14,
+                              padding: EdgeInsetsDirectional.only(
+                                end: 14,
                                 top: 10,
                                 bottom: 10,
                               ),
@@ -111,7 +111,7 @@ class _InputFieldState extends State<InputField> {
                           ),
                         )
                       : null,
-                  contentPadding: const EdgeInsets.only(left: 14),
+                  contentPadding: const EdgeInsetsDirectional.only(start: 14),
                   constraints: BoxConstraints(minHeight: 38.w, maxHeight: 38.w),
                   fillColor: Colors.white,
                   hint: Row(
@@ -150,7 +150,7 @@ class _InputFieldState extends State<InputField> {
             ),
             if (hasError)
               Padding(
-                padding: const EdgeInsets.only(left: 4),
+                padding: const EdgeInsetsDirectional.only(start: 4),
                 child: Text(
                   field.errorText!,
                   style: TextStyle(color: Colors.red, fontSize: 10.sp),

@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -50,7 +51,7 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
                     onPressed: () => context.pop(),
                     icon: const Icon(Icons.arrow_back),
                   ),
-                  const Expanded(child: HomeHeader(title: 'AI Search')),
+                  Expanded(child: HomeHeader(title: 'AI Search'.tr)),
                 ],
               ),
             ),
@@ -60,7 +61,7 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
                   padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 32.h),
                   children: [
                     Text(
-                      'Find the right care, fast',
+                      'Find the right care, fast'.tr,
                       style: TextStyle(
                         color: ColorsManager.textDark,
                         fontSize: 24.sp,
@@ -69,8 +70,8 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
                     ),
                     SizedBox(height: 6.h),
                     Text(
-                      'Describe your symptoms or the service you need in '
-                      'plain language, in Arabic or English.',
+                      ('Describe your symptoms or the service you need in '
+                      'plain language, in Arabic or English.').tr,
                       style: _faded,
                     ),
                     SizedBox(height: 16.h),
@@ -81,8 +82,8 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
                     ),
                     SizedBox(height: 12.h),
                     Text(
-                      'AI search does not replace professional diagnosis or '
-                      'emergency care (call 123 in emergencies).',
+                      ('AI search does not replace professional diagnosis or '
+                      'emergency care (call 123 in emergencies).').tr,
                       style: _faded,
                     ),
                     SizedBox(height: 20.h),
@@ -106,11 +107,11 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
       case AiSearchStatus.failure:
         return [
           Text(
-            state.errorMessage ?? 'Search failed. Please try again.',
+            (state.errorMessage ?? 'Search failed. Please try again.'.tr).tr,
             textAlign: TextAlign.center,
             style: _faded,
           ),
-          TextButton(onPressed: _search, child: const Text('Retry')),
+          TextButton(onPressed: _search, child: Text('Retry'.tr)),
         ];
       case AiSearchStatus.success:
         final result = state.result;
@@ -118,8 +119,8 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
         if (result.isEmpty) {
           return [
             Text(
-              'No providers found. Try describing what you need in another '
-              'way. If it is urgent, call 123.',
+              ('No providers found. Try describing what you need in another '
+              'way. If it is urgent, call 123.').tr,
               textAlign: TextAlign.center,
               style: _faded,
             ),
@@ -128,7 +129,7 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
 
         return [
           if (result.providers.isNotEmpty) ...[
-            _title('Matched providers'),
+            _title('Matched providers'.tr),
             for (final provider in result.providers)
               AiProviderCard(
                 provider: provider,
@@ -138,9 +139,9 @@ class _AiSearchScreenState extends State<AiSearchScreen> {
               ),
           ],
           if (result.externalPlaces.isNotEmpty) ...[
-            _title('Other places nearby'),
+            _title('Other places nearby'.tr),
             Text(
-              'Suggested by AI. Check the details before you go.',
+              'Suggested by AI. Check the details before you go.'.tr,
               style: _faded,
             ),
             SizedBox(height: 10.h),

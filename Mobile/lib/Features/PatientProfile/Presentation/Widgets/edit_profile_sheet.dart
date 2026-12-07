@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Shared/auth_button.dart';
@@ -86,25 +87,25 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12.h,
             children: [
-              Text('Edit Profile', style: TextStyles.authTitle),
+              Text('Edit Profile'.tr, style: TextStyles.authTitle),
               _buildField(
                 controller: _userName,
-                label: 'Full name',
+                label: 'Full name'.tr,
                 maxLength: 100,
                 validator: (value) => (value ?? '').trim().isEmpty
-                    ? 'Please enter your name'
+                    ? 'Please enter your name'.tr
                     : null,
               ),
               _buildField(
                 controller: _phoneNumber,
-                label: 'Phone number',
+                label: 'Phone number'.tr,
                 maxLength: 30,
                 keyboardType: TextInputType.phone,
               ),
               _buildField(
                 controller: _language,
-                label: 'Preferred language',
-                hint: 'English',
+                label: 'Preferred language'.tr,
+                hint: 'English'.tr,
                 maxLength: 20,
               ),
               if (_error != null)
@@ -115,7 +116,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               if (_saving)
                 const Center(child: CircularProgressIndicator())
               else
-                AuthButton(onPressed: _save, text: 'Save changes'),
+                AuthButton(onPressed: _save, text: 'Save changes'.tr),
             ],
           ),
         ),

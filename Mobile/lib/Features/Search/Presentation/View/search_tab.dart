@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -106,7 +107,7 @@ class _SearchTabState extends State<SearchTab> {
                         ),
                         SizedBox(height: 10.h),
                         Text(
-                          state.errorMessage ?? 'Something went wrong.',
+                          (state.errorMessage ?? 'Something went wrong.'.tr).tr,
                           textAlign: TextAlign.center,
                         ),
                         SizedBox(height: 12.h),
@@ -121,7 +122,7 @@ class _SearchTabState extends State<SearchTab> {
                               widget.pageSize,
                             );
                           },
-                          child: const Text('Retry'),
+                          child: Text('Retry'.tr),
                         ),
                       ],
                     ),
@@ -194,9 +195,9 @@ class _SearchTabState extends State<SearchTab> {
                 initialValue: widget.searchQuery,
                 onChanged: widget.onSearchChanged,
                 style: TextStyle(fontSize: 14.sp, color: SearchTab.dark),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   border: InputBorder.none,
-                  hintText: 'Search doctors, specialties...',
+                  hintText: 'Search doctors, specialties...'.tr,
                   isDense: true,
                   contentPadding: EdgeInsets.zero,
                 ),
@@ -226,12 +227,12 @@ class _SearchTabState extends State<SearchTab> {
         spacing: 10.w,
         children: [
           _filterChip(
-            'Verified',
+            'Verified'.tr,
             selected: widget.verifiedOnly,
             icon: Icons.verified_outlined,
             onTap: () => widget.onVerifiedChanged?.call(!widget.verifiedOnly),
           ),
-          _filterChip('Specialty', icon: Icons.keyboard_arrow_down),
+          _filterChip('Specialty'.tr, icon: Icons.keyboard_arrow_down),
         ],
       ),
     );
@@ -286,7 +287,7 @@ class _SearchTabState extends State<SearchTab> {
       child: Row(
         children: [
           Text(
-            '$resultsCount providers',
+            '{count} providers'.trp({'count': resultsCount}),
             style: TextStyle(
               color: SearchTab.dark,
               fontSize: 15.sp,
@@ -301,7 +302,7 @@ class _SearchTabState extends State<SearchTab> {
             child: Row(
               children: [
                 Text(
-                  'Sort: ${widget.selectedSort}',
+                  'Sort: {sort}'.trp({'sort': widget.selectedSort.tr}),
                   style: TextStyle(
                     color: SearchTab.primary,
                     fontSize: 13.sp,
@@ -311,10 +312,10 @@ class _SearchTabState extends State<SearchTab> {
                 Icon(Icons.unfold_more, color: SearchTab.primary, size: 19.sp),
               ],
             ),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: 'Recommended', child: Text('Recommended')),
-              PopupMenuItem(value: 'Rating', child: Text('Rating')),
-              PopupMenuItem(value: 'Distance', child: Text('Distance')),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'Recommended', child: Text('Recommended'.tr)),
+              PopupMenuItem(value: 'Rating', child: Text('Rating'.tr)),
+              PopupMenuItem(value: 'Distance', child: Text('Distance'.tr)),
             ],
           ),
         ],
@@ -335,7 +336,7 @@ class _SearchTabState extends State<SearchTab> {
           ),
           SizedBox(height: 12.h),
           Text(
-            'No providers found',
+            'No providers found'.tr,
             style: TextStyle(
               color: SearchTab.dark,
               fontSize: 17.sp,
@@ -344,7 +345,7 @@ class _SearchTabState extends State<SearchTab> {
           ),
           SizedBox(height: 6.h),
           Text(
-            'Try changing your search or filters.',
+            'Try changing your search or filters.'.tr,
             textAlign: TextAlign.center,
             style: TextStyle(color: SearchTab.secondary, fontSize: 13.sp),
           ),
@@ -369,7 +370,7 @@ class _SearchTabState extends State<SearchTab> {
               Icon(Icons.explore_outlined, color: SearchTab.primary),
               SizedBox(width: 8.w),
               Text(
-                'Map View Preview',
+                'Map View Preview'.tr,
                 style: TextStyle(
                   color: SearchTab.dark,
                   fontWeight: FontWeight.w600,
@@ -378,7 +379,7 @@ class _SearchTabState extends State<SearchTab> {
               ),
               const Spacer(),
               Text(
-                '$resultsCount Pins Loaded',
+                '{count} Pins Loaded'.trp({'count': resultsCount}),
                 style: TextStyle(color: SearchTab.primary, fontSize: 13.sp),
               ),
             ],
@@ -409,7 +410,7 @@ class _SearchTabState extends State<SearchTab> {
                     borderRadius: BorderRadius.circular(25.r),
                   ),
                   child: Text(
-                    '$resultsCount Providers',
+                    '{count} Providers'.trp({'count': resultsCount}),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 14.sp,
@@ -502,16 +503,16 @@ class _ResultCard extends StatelessWidget {
 
           if (item.isVerified != null && item.isVerified!) ...[
             SizedBox(height: 12.h),
-            _tag(Icons.verified_outlined, 'Verified'),
+            _tag(Icons.verified_outlined, 'Verified'.tr),
           ],
 
           SizedBox(height: 13.h),
 
           Row(
             children: [
-              Expanded(child: _actionButton('View Profile', false, onTap)),
+              Expanded(child: _actionButton('View Profile'.tr, false, onTap)),
               SizedBox(width: 8.w),
-              Expanded(child: _actionButton('Book Visit', true, onBook)),
+              Expanded(child: _actionButton('Book Visit'.tr, true, onBook)),
             ],
           ),
         ],
@@ -561,7 +562,7 @@ class _ResultCard extends StatelessWidget {
         ),
         Text('•', style: TextStyle(color: secondary)),
         Text(
-          '(${item.reviewsCount} reviews)',
+          '({count} reviews)'.trp({'count': item.reviewsCount ?? 0}),
           style: TextStyle(color: secondary, fontSize: 11.5.sp),
         ),
         Text('•', style: TextStyle(color: secondary)),

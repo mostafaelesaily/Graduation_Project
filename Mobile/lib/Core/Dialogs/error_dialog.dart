@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -20,7 +21,7 @@ class ErrorDialog extends StatelessWidget {
           children: [
             Lottie.asset('assets/lotties/Error_Occurred!.json'),
             Text(
-              error ?? '',
+              (error ?? '').tr,
               style: TextStyles.authTitle.copyWith(fontSize: 13),
             ),
           ],

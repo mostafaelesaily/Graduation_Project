@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -16,7 +17,7 @@ class AboutSection extends StatelessWidget {
     }
 
     return SectionCard(
-      title: 'About',
+      title: 'About'.tr,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -32,7 +33,7 @@ class AboutSection extends StatelessWidget {
           if (details.services.isNotEmpty) ...[
             SizedBox(height: 12.h),
             Text(
-              'Specialized Expertise',
+              'Specialized Expertise'.tr,
               style: TextStyle(
                 color: ColorsManager.textDark,
                 fontSize: 15.sp,

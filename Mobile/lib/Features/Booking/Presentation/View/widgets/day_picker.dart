@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -39,7 +40,7 @@ class _DayPickerState extends State<DayPicker> {
           children: [
             Expanded(
               child: Text(
-                'Choose Date',
+                'Choose Date'.tr,
                 style: TextStyle(
                   color: ColorsManager.textDark,
                   fontSize: 16.sp,
@@ -52,7 +53,7 @@ class _DayPickerState extends State<DayPicker> {
               icon: const Icon(Icons.chevron_left),
             ),
             Text(
-              '${monthNames[days.first.month - 1]} ${days.first.year}',
+              '${monthNames[days.first.month - 1].tr} ${days.first.year}',
               style: TextStyle(
                 color: ColorsManager.textDark,
                 fontSize: 13.sp,
@@ -90,7 +91,7 @@ class _DayPickerState extends State<DayPicker> {
             spacing: 4.h,
             children: [
               Text(
-                weekdayNames[day.weekday - 1],
+                weekdayNames[day.weekday - 1].tr,
                 style: TextStyle(
                   color: isSelected ? Colors.white : ColorsManager.fadedText,
                   fontSize: 12.sp,

@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -45,8 +46,8 @@ class _LoginScreenState extends State<LoginScreen> {
     return AuthScaffold(
       isCentered: true,
       logo: 'assets/logo/logo.png',
-      title: 'Welcome Back',
-      titleDescription: 'Log in to manage your health appointments and records',
+      title: 'Welcome Back'.tr,
+      titleDescription: 'Log in to manage your health appointments and records'.tr,
       child: Form(
         key: _formKey,
         child: Column(
@@ -56,26 +57,26 @@ class _LoginScreenState extends State<LoginScreen> {
               controller: _emailController,
               validator: (value) {
                 if (value == null || value == '') {
-                  return 'Email is required';
+                  return 'Email is required'.tr;
                 }
                 return null;
               },
               isRequired: true,
-              labelText: 'Email Address',
-              hintText: 'Enter your Email',
+              labelText: 'Email Address'.tr,
+              hintText: 'Enter your Email'.tr,
               icon: Icons.email_outlined,
             ),
             InputField(
               controller: _passwordController,
               validator: (value) {
                 if (value == null || value == '') {
-                  return 'Password is required';
+                  return 'Password is required'.tr;
                 }
                 return null;
               },
               isRequired: true,
-              labelText: 'Password',
-              hintText: 'Enter your Password',
+              labelText: 'Password'.tr,
+              hintText: 'Enter your Password'.tr,
               isObsecure: true,
               icon: Icons.lock_outline,
               issuffixShown: true,
@@ -112,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             : null,
                       ),
                     ),
-                    Text('Remember me', style: TextStyle(fontSize: 11)),
+                    Text('Remember me'.tr, style: TextStyle(fontSize: 11)),
                   ],
                 ),
                 TextButton(
@@ -125,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   onPressed: () {},
                   child: Text(
-                    'Forgot Password?',
+                    'Forgot Password?'.tr,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: .bold,
@@ -162,7 +163,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       );
                     }
                   },
-                  text: state.status == LoginStatus.loading ? null : 'Log in',
+                  text: state.status == LoginStatus.loading ? null : 'Log in'.tr,
                   icon: state.status == LoginStatus.loading
                       ? CircularProgressIndicator()
                       : null,
@@ -177,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: ColorsManager.primaryBackgroundColor,
                   padding: EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
-                    'OR',
+                    'OR'.tr,
                     style: TextStyles.fadedText.copyWith(
                       fontWeight: .bold,
                       fontSize: 10,
@@ -196,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: .center,
               children: [
                 Text(
-                  'Don\'t have an account? ',
+                  'Don\'t have an account? '.tr,
                   style: TextStyle(
                     fontSize: 12,
                     color: ColorsManager.fadedText,
@@ -214,7 +215,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     context.goNamed('signup');
                   },
                   child: Text(
-                    'Sign Up',
+                    'Sign Up'.tr,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: .bold,

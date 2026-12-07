@@ -1,3 +1,5 @@
+import 'package:medlink/Core/Localization/app_language.dart';
+import 'package:medlink/Core/Localization/language_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -38,6 +40,10 @@ class AuthScaffold extends StatelessWidget {
                     Column(
                       spacing: 20.w,
                       children: [
+                        const Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: LanguageButton(),
+                        ),
                         Column(
                           children: [
                             SizedBox(
@@ -46,7 +52,7 @@ class AuthScaffold extends StatelessWidget {
                               child: Image.asset(logo),
                             ),
                             Text(
-                              'Your Health, Our Connection.',
+                              'Your Health, Our Connection.'.tr,
                               style: TextStyles.fadedText,
                             ),
                           ],

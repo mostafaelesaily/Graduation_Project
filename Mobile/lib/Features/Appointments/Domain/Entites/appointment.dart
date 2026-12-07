@@ -1,3 +1,5 @@
+import 'package:medlink/Core/Localization/app_language.dart';
+
 /// Same order as the BookingStatus enum in the backend, which sends it as a number.
 enum AppointmentStatus {
   pending,
@@ -70,7 +72,7 @@ class Appointment {
     }
   }
 
-  String get title => providerName.isEmpty ? 'Provider' : providerName;
+  String get title => providerName.isEmpty ? 'Provider'.tr : providerName;
 
   static const _months = [
     'Jan',
@@ -89,14 +91,15 @@ class Appointment {
 
   String get dayLabel {
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return '${days[date.weekday - 1]}, ${date.day} ${_months[date.month - 1]}';
+    return '${days[date.weekday - 1].tr}, ${date.day} '
+        '${_months[date.month - 1].tr}';
   }
 
   String get timeLabel {
     final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
     final minute = date.minute.toString().padLeft(2, '0');
 
-    return '$hour:$minute ${date.hour < 12 ? 'AM' : 'PM'}';
+    return '$hour:$minute ${(date.hour < 12 ? 'AM' : 'PM').tr}';
   }
 
   /// Like "Thursday, Oct 24 • 02:30 PM", with the year only if it is not this one.
@@ -111,10 +114,12 @@ class Appointment {
       'Sunday',
     ];
     final day = '${date.day}'.padLeft(2, '0');
-    final month = _months[date.month - 1];
+    final month = _months[date.month - 1].tr;
     final year = date.year == DateTime.now().year ? '' : ' ${date.year}';
 
-    return '${days[date.weekday - 1]}, $month $day$year • '
-        '${timeLabel.padLeft(8, '0')}';
+    final monthAndDay = AppLanguage.isArabic ? '$day $month' : '$month $day';
+
+    return '${days[date.weekday - 1].tr}, $monthAndDay$year • '
+        '${timeLabel.padLeft(AppLanguage.isArabic ? 0 : 8, '0')}';
   }
 }

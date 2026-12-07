@@ -1,3 +1,4 @@
+import 'package:medlink/Core/Localization/app_language.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
@@ -15,7 +16,7 @@ class CareServicesGrid extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Explore Care Services',
+          'Explore Care Services'.tr,
           style: TextStyle(
             color: ColorsManager.textDark,
             fontSize: 20.sp,
@@ -85,7 +86,7 @@ class _ServiceTile extends StatelessWidget {
                 ),
                 SizedBox(height: 10.h),
                 Text(
-                  service.label,
+                  service.label.tr,
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
