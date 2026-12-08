@@ -60,9 +60,16 @@ class SearchTab extends StatefulWidget {
 }
 
 class _SearchTabState extends State<SearchTab> {
+  late final TextEditingController _searchController;
+
   @override
   void initState() {
     super.initState();
+
+    // Initialize the search controller.
+    _searchController = TextEditingController(text: widget.searchQuery);
+
+    // Perform the initial search.
     context.read<SearchCubit>().search(
       widget.searchQuery,
       widget.latitude,
@@ -71,6 +78,26 @@ class _SearchTabState extends State<SearchTab> {
       widget.pageNumber,
       widget.pageSize,
     );
+  }
+
+  @override
+  void didUpdateWidget(covariant SearchTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Update the text field when the parent changes searchQuery.
+    if (oldWidget.searchQuery != widget.searchQuery &&
+        _searchController.text != widget.searchQuery) {
+      _searchController.value = TextEditingValue(
+        text: widget.searchQuery,
+        selection: TextSelection.collapsed(offset: widget.searchQuery.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
@@ -191,8 +218,7 @@ class _SearchTabState extends State<SearchTab> {
             SizedBox(width: 8.w),
             Expanded(
               child: TextFormField(
-                key: ValueKey(widget.searchQuery),
-                initialValue: widget.searchQuery,
+                controller: _searchController,
                 onChanged: widget.onSearchChanged,
                 style: TextStyle(fontSize: 14.sp, color: SearchTab.dark),
                 decoration: InputDecoration(
@@ -203,15 +229,27 @@ class _SearchTabState extends State<SearchTab> {
                 ),
               ),
             ),
-            if (widget.searchQuery.isNotEmpty)
-              InkWell(
-                onTap: () => widget.onSearchChanged?.call(''),
-                child: Icon(
-                  Icons.close,
-                  color: SearchTab.secondary,
-                  size: 19.sp,
-                ),
-              ),
+
+            // Clear button updates automatically with controller changes.
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _searchController,
+              builder: (context, value, child) {
+                if (value.text.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+
+                return InkWell(
+                  onTap: () {
+                    _searchController.clear();
+                  },
+                  child: Icon(
+                    Icons.close,
+                    color: SearchTab.secondary,
+                    size: 19.sp,
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
@@ -545,15 +583,16 @@ class _ResultCard extends StatelessWidget {
 
   Widget _buildRating() {
     if (item.rating == null) {
-      return SizedBox();
+      return const SizedBox.shrink();
     }
+
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 4.w,
       children: [
         Icon(Icons.star, color: primary, size: 16.sp),
         Text(
-          item.rating != null ? item.rating!.toStringAsFixed(1) : '',
+          item.rating!.toStringAsFixed(1),
           style: TextStyle(
             color: primary,
             fontWeight: FontWeight.w600,

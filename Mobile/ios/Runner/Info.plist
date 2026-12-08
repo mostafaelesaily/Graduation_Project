@@ -70,5 +70,9 @@
 		<false/>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>MedLink uses your location to find nearby healthcare providers.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>We need microphone access for speech recognition.</string>
+		<key>NSSpeechRecognitionUsageDescription</key>
+		<string>We use speech recognition to convert your speech into text.</string>
 	</dict>
 </plist>

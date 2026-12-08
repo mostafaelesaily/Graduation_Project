@@ -1,52 +1,63 @@
-import 'package:flutter/rendering.dart';
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:medlink/Features/Search/Data/Models/search_item_model.dart';
 import 'package:medlink/Features/Search/Domain/Entities/search_item_entity.dart';
 import 'package:medlink/Features/Search/Domain/Repos/search_repository.dart';
 import 'package:medlink/Features/Search/Presentation/Cubit/search_state.dart';
 
 class SearchCubit extends Cubit<SearchState> {
   final SearchRepository searchRepository;
+
   SearchCubit({required this.searchRepository}) : super(SearchState());
+
+  Timer? _debounce;
 
   void changeSearchStatus(SearchStatus status) {
     emit(state.copyWith(status: status, clearErrorMessage: true));
   }
 
-  Future<void> search(
-    keyWord,
-    latitude,
-    longitude,
-    radiusInMeters,
-    pageNumber,
-    pageSize,
-  ) async {
-    emit(state.copyWith(status: SearchStatus.loading));
-    try {
-      List<SearchItemEntity> items = await searchRepository.search(
-        keyWord,
-        latitude,
-        longitude,
-        radiusInMeters,
-        pageNumber,
-        pageSize,
-      );
+  void search(
+    String keyWord,
+    double latitude,
+    double longitude,
+    int radiusInMeters,
+    int pageNumber,
+    int pageSize,
+  ) {
+    _debounce?.cancel();
 
-      emit(state.copyWith(items: items, status: SearchStatus.succeeded));
-      debugPrint('''
-========== SEARCH DEBUG ==========
-Keyword: $keyWord
-Latitude: $latitude
-Longitude: $longitude
-Radius: $radiusInMeters meters
-Page Number: $pageNumber
-Page Size: $pageSize
-==================================
-''');
-    } catch (e) {
-      emit(
-        state.copyWith(errorMessage: e.toString(), status: SearchStatus.failed),
-      );
-    }
+    _debounce = Timer(const Duration(milliseconds: 500), () async {
+      emit(state.copyWith(status: SearchStatus.loading));
+
+      try {
+        final List<SearchItemEntity> items = await searchRepository.search(
+          keyWord,
+          latitude,
+          longitude,
+          radiusInMeters,
+          pageNumber,
+          pageSize,
+        );
+
+        if (!isClosed) {
+          emit(state.copyWith(items: items, status: SearchStatus.succeeded));
+        }
+      } catch (e) {
+        if (!isClosed) {
+          emit(
+            state.copyWith(
+              errorMessage: e.toString(),
+              status: SearchStatus.failed,
+            ),
+          );
+        }
+      }
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _debounce?.cancel();
+    return super.close();
   }
 }

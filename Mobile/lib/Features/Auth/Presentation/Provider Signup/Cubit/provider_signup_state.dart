@@ -3,7 +3,7 @@ import 'package:file_picker/file_picker.dart';
 enum ProviderSignupStatus { initial, pickingFile, submitting, success, failure }
 
 class ProviderSignupState {
-  final String? selectedServiceType;
+  final int? selectedServiceType;
   final PlatformFile? licenseFile;
   final int? licenseSize;
   final ProviderSignupStatus status;
@@ -24,7 +24,7 @@ class ProviderSignupState {
   bool get hasLicense => licenseFile != null;
 
   ProviderSignupState copyWith({
-    String? selectedServiceType,
+    int? selectedServiceType,
     PlatformFile? licenseFile,
     int? licenseSize,
     ProviderSignupStatus? status,

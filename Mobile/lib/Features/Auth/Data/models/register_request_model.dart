@@ -21,13 +21,13 @@ class RegisterRequestModel extends RegisterRequest {
   Map<String, dynamic> toJson() {
     return {
       if (accountRole == AccountRole.provider.name) ...{
-        'serviceType': serviceType,
-        'location': location,
         'serviceName': serviceName,
-        'serviceContactPhone': serviceContactPhone,
+        'address': location,
         'postalCode': postalCode,
         'taxNumber': taxNumber,
+        'servicePhoneNumber': serviceContactPhone,
         'nationalIdNumber': nationalIdNumber,
+        'providerType': serviceType,
       },
       'userName': name,
       'email': email,

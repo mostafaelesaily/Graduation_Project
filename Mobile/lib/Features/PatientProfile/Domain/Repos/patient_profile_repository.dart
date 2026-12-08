@@ -7,4 +7,5 @@ abstract class PatientProfileRepository {
     required String phoneNumber,
     required String preferredLanguage,
   });
+  // Future<PatientProfile> getProfileById(String id);
 }

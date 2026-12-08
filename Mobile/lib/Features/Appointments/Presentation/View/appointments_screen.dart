@@ -36,7 +36,7 @@ class AppointmentsScreen extends StatelessWidget {
         ),
         Expanded(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+            padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 0),
             child: Column(
               spacing: 16.h,
               children: [_Title(), _Filters(), _Appointments()],

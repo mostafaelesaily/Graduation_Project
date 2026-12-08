@@ -10,6 +10,8 @@ import 'package:medlink/Core/Router/app_router.dart';
 import 'package:medlink/Core/Services/google_auth_service.dart';
 import 'package:medlink/Core/Services/location_service.dart';
 import 'package:medlink/Core/Style/colors_manager.dart';
+import 'package:medlink/Features/AiChatBot/Domain/Repos/chatbot_repository.dart';
+import 'package:medlink/Features/AiChatBot/Presentation/Cubit/chatbot_cubit.dart';
 
 import 'package:medlink/Features/Appointments/Domain/Repos/appointments_repository.dart';
 import 'package:medlink/Features/Appointments/Presentation/Cubit/appointments_cubit.dart';
@@ -24,6 +26,8 @@ import 'package:medlink/Features/Home/Presentation/Cubit/home_cubit.dart';
 import 'package:medlink/Features/PatientProfile/Domain/Repos/patient_profile_repository.dart';
 
 import 'package:medlink/Features/ProviderProfile/Domain/Repos/provider_repository.dart';
+import 'package:medlink/Features/Review/Domain/Repos/review_repository.dart';
+import 'package:medlink/Features/Review/Presentaion/Cubit/review_cubit.dart';
 
 import 'package:medlink/Features/Search/Domain/Repos/search_repository.dart';
 import 'package:medlink/Features/Search/Presentation/Cubit/search_cubit.dart';
@@ -74,6 +78,12 @@ class MainApp extends StatelessWidget {
           RepositoryProvider<GoogleAuthService>.value(
             value: dependencies.googleAuthService,
           ),
+          RepositoryProvider<ChatbotRepository>.value(
+            value: dependencies.chatbotRepository,
+          ),
+          RepositoryProvider<ReviewRepository>.value(
+            value: dependencies.reviewRepository,
+          ),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -108,6 +118,14 @@ class MainApp extends StatelessWidget {
                 searchRepository: context.read<SearchRepository>(),
               ),
             ),
+            BlocProvider(
+              create: (context) =>
+                  ChatbotCubit(repository: context.read<ChatbotRepository>()),
+            ),
+            BlocProvider(
+              create: (context) =>
+                  ReviewCubit(context.read<ReviewRepository>()),
+            ),
           ],
           child: MaterialApp.router(
             debugShowCheckedModeBanner: false,
@@ -116,6 +134,12 @@ class MainApp extends StatelessWidget {
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             routerConfig: AppRouter.router,
             theme: ThemeData(
+              progressIndicatorTheme: ProgressIndicatorThemeData(
+                color: Colors.white,
+              ),
+              textSelectionTheme: TextSelectionThemeData(
+                cursorColor: ColorsManager.primaryColor,
+              ),
               scaffoldBackgroundColor: ColorsManager.primaryBackgroundColor,
               fontFamily: 'LiberationSans',
             ),

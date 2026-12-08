@@ -15,14 +15,9 @@ class ProviderSignupCubit extends Cubit<ProviderSignupState> {
 
   static const int maxFileSize = 10 * 1024 * 1024; // 10 MB
 
-  static const List<String> serviceTypes = [
-    'Doctor',
-    'Clinic',
-    'Laboratory',
-    'Radiology Center',
-  ];
+  static const List<String> serviceTypes = ['Laboratory', 'Hospital', 'Clinic'];
 
-  void selectServiceType(String? value) {
+  void selectServiceType(int? value) {
     emit(
       state.copyWith(
         selectedServiceType: value,
