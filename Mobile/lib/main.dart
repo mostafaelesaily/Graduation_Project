@@ -135,7 +135,10 @@ class MainApp extends StatelessWidget {
             routerConfig: AppRouter.router,
             theme: ThemeData(
               progressIndicatorTheme: ProgressIndicatorThemeData(
-                color: Colors.white,
+                color: ColorScheme.fromSeed(
+                  seedColor: ColorsManager.primaryColor,
+                  surface: ColorsManager.primaryBackgroundColor,
+                ).onSurface,
               ),
               textSelectionTheme: TextSelectionThemeData(
                 cursorColor: ColorsManager.primaryColor,

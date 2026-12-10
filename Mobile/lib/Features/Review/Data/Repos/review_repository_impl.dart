@@ -19,7 +19,7 @@ class ReviewRepositoryImpl implements ReviewRepository {
   @override
   Future<PaginatedReviewEntity> getReviews({
     int pageSize = 10,
-    int pageNumber = 1,
+    int pageNumber = 0,
   }) async {
     return await remoteDataSource.getReviews(
       pageSize: pageSize,

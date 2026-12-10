@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:medlink/Core/Network/api_client.dart';
 import 'package:medlink/Features/Review/Data/Models/paginated_review_model.dart';
-import 'package:medlink/Features/Review/Data/Models/review_model.dart';
 
 class ReviewRemoteDataSource {
   final ApiClient apiClient;
@@ -28,7 +27,7 @@ class ReviewRemoteDataSource {
 
   Future<PaginatedReviewModel> getReviews({
     int pageSize = 10,
-    int pageNumber = 1,
+    int pageNumber = 0,
   }) async {
     const path = '/api/Review/MyReviews';
 

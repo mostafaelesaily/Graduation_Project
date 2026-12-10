@@ -14,12 +14,4 @@ class PaginatedReviewEntity {
     required this.totalCount,
     required this.totalPages,
   });
-
-  double get averageRating {
-    if (data.isEmpty) return 0;
-
-    final totalRating = data.fold<int>(0, (sum, review) => sum + review.rating);
-
-    return totalRating / data.length;
-  }
 }

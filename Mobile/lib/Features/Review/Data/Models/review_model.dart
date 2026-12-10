@@ -14,7 +14,7 @@ class ReviewModel extends ReviewEntity {
   factory ReviewModel.fromJson(Map<String, dynamic> json) {
     return ReviewModel(
       reviewId: json['reviewId'] as String,
-      rating: json['rating'] as int,
+      rating: json['rating'] as double,
       comment: json['comment'] as String? ?? '',
       createdAt: DateTime.parse(json['createdAt'] as String),
       providerId: json['providerId'] as String,

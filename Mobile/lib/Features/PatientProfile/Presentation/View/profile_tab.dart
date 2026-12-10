@@ -13,10 +13,50 @@ import 'package:medlink/Features/PatientProfile/Domain/Entites/patient_profile.d
 import 'package:medlink/Features/PatientProfile/Presentation/Cubit/patient_profile_cubit.dart';
 import 'package:medlink/Features/PatientProfile/Presentation/Cubit/patient_profile_state.dart';
 import 'package:medlink/Features/PatientProfile/Presentation/Widgets/edit_profile_sheet.dart';
+import 'package:medlink/Features/ProviderProfile/Domain/Entites/provider_details.dart';
+import 'package:medlink/Features/ProviderProfile/Presentation/View/widgets/reviews_section.dart';
 import 'package:medlink/Features/ProviderProfile/Presentation/View/widgets/section_card.dart';
+import 'package:medlink/Features/Review/Presentaion/Cubit/review_cubit.dart';
+import 'package:medlink/Features/Review/Presentaion/Cubit/review_state.dart';
 
-class ProfileTab extends StatelessWidget {
+class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
+
+  @override
+  State<ProfileTab> createState() => _ProfileTabState();
+}
+
+class _ProfileTabState extends State<ProfileTab> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    context.read<ReviewCubit>().getReviews();
+
+    _scrollController.addListener(_onScroll);
+  }
+
+  // ---------------- PAGINATION ----------------
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    // Load more reviews when the user approaches the bottom.
+    if (_scrollController.position.extentAfter < 300) {
+      context.read<ReviewCubit>().loadMoreReviews();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  // ---------------- BUILD ----------------
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +65,9 @@ class ProfileTab extends StatelessWidget {
         final profile = state.profile;
 
         return RefreshIndicator(
-          onRefresh: () => context.read<PatientProfileCubit>().load(),
+          onRefresh: _refresh,
           child: ListView(
+            controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 24.h),
             children: [
@@ -38,7 +79,9 @@ class ProfileTab extends StatelessWidget {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+
               SizedBox(height: 16.h),
+
               if (profile != null) ...[
                 _buildHeader(context, profile),
                 _buildDetails(profile),
@@ -49,8 +92,11 @@ class ProfileTab extends StatelessWidget {
                 )
               else
                 _buildError(context, state.errorMessage),
+
               const Center(child: LanguageButton()),
+
               SizedBox(height: 8.h),
+
               // Available even when the profile could not be loaded.
               OutlinedButton.icon(
                 onPressed: () => _logOut(context),
@@ -68,6 +114,17 @@ class ProfileTab extends StatelessWidget {
       },
     );
   }
+
+  // ---------------- REFRESH ----------------
+
+  Future<void> _refresh() async {
+    await Future.wait([
+      context.read<PatientProfileCubit>().load(),
+      context.read<ReviewCubit>().getReviews(),
+    ]);
+  }
+
+  // ---------------- PROFILE HEADER ----------------
 
   Widget _buildHeader(BuildContext context, PatientProfile profile) {
     final initial = profile.userName.isEmpty
@@ -91,7 +148,9 @@ class ProfileTab extends StatelessWidget {
                 ),
               ),
             ),
+
             SizedBox(height: 12.h),
+
             Text(
               profile.userName,
               textAlign: TextAlign.center,
@@ -101,11 +160,14 @@ class ProfileTab extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
+
             Text(
               'Patient account'.tr,
               style: TextStyle(color: ColorsManager.fadedText, fontSize: 13.sp),
             ),
+
             SizedBox(height: 8.h),
+
             Container(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
               decoration: BoxDecoration(
@@ -123,7 +185,9 @@ class ProfileTab extends StatelessWidget {
                 ),
               ),
             ),
+
             SizedBox(height: 12.h),
+
             FilledButton.icon(
               onPressed: () => _edit(context, profile),
               icon: const Icon(Icons.edit_outlined),
@@ -138,30 +202,167 @@ class ProfileTab extends StatelessWidget {
     );
   }
 
+  // ---------------- PROFILE DETAILS ----------------
+
   Widget _buildDetails(PatientProfile profile) {
-    return SectionCard(
-      title: 'Personal information'.tr,
-      child: Column(
-        spacing: 14.h,
-        children: [
-          _buildRow(Icons.person_outline, 'Full name'.tr, profile.userName),
-          _buildRow(Icons.email_outlined, 'Email address'.tr, profile.email),
-          _buildRow(Icons.phone_outlined, 'Phone number'.tr, profile.phoneNumber),
-          _buildRow(
-            Icons.language,
-            'Preferred language'.tr,
-            profile.preferredLanguage,
+    return Column(
+      children: [
+        SectionCard(
+          title: 'Personal information'.tr,
+          child: Column(
+            spacing: 14.h,
+            children: [
+              _buildRow(Icons.person_outline, 'Full name'.tr, profile.userName),
+
+              _buildRow(
+                Icons.email_outlined,
+                'Email address'.tr,
+                profile.email,
+              ),
+
+              _buildRow(
+                Icons.phone_outlined,
+                'Phone number'.tr,
+                profile.phoneNumber,
+              ),
+
+              _buildRow(
+                Icons.language,
+                'Preferred language'.tr,
+                profile.preferredLanguage,
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+
+        _buildReviewsSection(profile),
+      ],
     );
   }
+
+  // ---------------- REVIEWS SECTION ----------------
+
+  Widget _buildReviewsSection(PatientProfile profile) {
+    return BlocBuilder<ReviewCubit, ReviewState>(
+      builder: (context, state) {
+        return SectionCard(
+          title: 'My Reviews'.tr,
+          child: _buildReviewsContent(context, state, profile),
+        );
+      },
+    );
+  }
+
+  // ---------------- REVIEWS CONTENT ----------------
+
+  Widget _buildReviewsContent(
+    BuildContext context,
+    ReviewState state,
+    PatientProfile profile,
+  ) {
+    final reviews = state.reviews?.data ?? [];
+
+    // Initial loading: no reviews have been received yet.
+    if (state.reviews == null) {
+      switch (state.fetchStatus) {
+        case ReviewsFetchStatus.initial:
+        case ReviewsFetchStatus.loading:
+          return const Center(child: CircularProgressIndicator());
+
+        case ReviewsFetchStatus.failure:
+          return Column(
+            children: [
+              Text(
+                state.fetchErrorMessage ?? 'Something went wrong.'.tr,
+                textAlign: TextAlign.center,
+              ),
+
+              TextButton(
+                onPressed: () {
+                  context.read<ReviewCubit>().getReviews();
+                },
+                child: Text('Try again'.tr),
+              ),
+            ],
+          );
+
+        case ReviewsFetchStatus.success:
+          return Center(child: Text('No reviews yet.'.tr));
+      }
+    }
+
+    // No reviews returned.
+    if (reviews.isEmpty) {
+      return Center(child: Text('No reviews yet.'.tr));
+    }
+
+    return Column(
+      children: [
+        // Previously loaded reviews.
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: reviews.length,
+          separatorBuilder: (context, index) {
+            return SizedBox(height: 10.h);
+          },
+          itemBuilder: (context, index) {
+            final review = reviews[index];
+
+            return ReviewItem(
+              review: ProviderReview(
+                patientName: profile.userName,
+                comment: review.comment,
+                date: review.createdAt,
+                rating: review.rating.toDouble(),
+              ),
+            );
+          },
+        ),
+
+        // Loading indicator while fetching the next page.
+        if (state.fetchStatus == ReviewsFetchStatus.loading)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 16.h),
+            child: const Center(child: CircularProgressIndicator()),
+          ),
+
+        // Error while fetching the next page.
+        if (state.fetchStatus == ReviewsFetchStatus.failure)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 12.h),
+            child: Column(
+              children: [
+                Text(
+                  state.fetchErrorMessage ?? 'Could not load more reviews.'.tr,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: ColorsManager.fadedText,
+                    fontSize: 13.sp,
+                  ),
+                ),
+
+                TextButton(
+                  onPressed: () {
+                    context.read<ReviewCubit>().loadMoreReviews();
+                  },
+                  child: Text('Try again'.tr),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  // ---------------- PERSONAL INFORMATION ROW ----------------
 
   Widget _buildRow(IconData icon, String label, String value) {
     return Row(
       spacing: 12.w,
       children: [
         Icon(icon, color: ColorsManager.primaryColor, size: 22.sp),
+
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,6 +374,7 @@ class ProfileTab extends StatelessWidget {
                   fontSize: 12.sp,
                 ),
               ),
+
               Text(
                 value.isEmpty ? '-' : value,
                 style: TextStyle(
@@ -187,6 +389,8 @@ class ProfileTab extends StatelessWidget {
     );
   }
 
+  // ---------------- PROFILE ERROR ----------------
+
   Widget _buildError(BuildContext context, String? message) {
     return SectionCard(
       child: SizedBox(
@@ -198,8 +402,11 @@ class ProfileTab extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(color: ColorsManager.textDark, fontSize: 14.sp),
             ),
+
             TextButton(
-              onPressed: () => context.read<PatientProfileCubit>().load(),
+              onPressed: () {
+                context.read<PatientProfileCubit>().load();
+              },
               child: Text('Try again'.tr),
             ),
           ],
@@ -207,6 +414,8 @@ class ProfileTab extends StatelessWidget {
       ),
     );
   }
+
+  // ---------------- EDIT PROFILE ----------------
 
   Future<void> _edit(BuildContext context, PatientProfile profile) async {
     final cubit = context.read<PatientProfileCubit>();
@@ -217,13 +426,17 @@ class ProfileTab extends StatelessWidget {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.white,
-      builder: (context) => EditProfileSheet(profile: profile, cubit: cubit),
+      builder: (context) {
+        return EditProfileSheet(profile: profile, cubit: cubit);
+      },
     );
 
     if (saved == true) {
       messenger.showSnackBar(SnackBar(content: Text('Profile updated.'.tr)));
     }
   }
+
+  // ---------------- LOG OUT ----------------
 
   Future<void> _logOut(BuildContext context) async {
     final authRepository = context.read<AuthRepository>();
@@ -240,6 +453,7 @@ class ProfileTab extends StatelessWidget {
             onPressed: () => Navigator.pop(context, false),
             child: Text('Cancel'.tr),
           ),
+
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
@@ -248,6 +462,7 @@ class ProfileTab extends StatelessWidget {
         ],
       ),
     );
+
     if (confirmed != true) return;
 
     try {
@@ -264,6 +479,7 @@ class ProfileTab extends StatelessWidget {
 
     // The next login starts from the normal Home screen.
     homeCubit.changeHomeStatus(status: HomeStatus.home);
+
     router.goNamed('login');
   }
 }

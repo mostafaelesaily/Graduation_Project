@@ -15,23 +15,11 @@ import 'package:medlink/Features/ProviderProfile/Presentation/View/widgets/profi
 import 'package:medlink/Features/ProviderProfile/Presentation/View/widgets/rating_chips.dart';
 import 'package:medlink/Features/ProviderProfile/Presentation/View/widgets/reviews_section.dart';
 import 'package:medlink/Features/ProviderProfile/Presentation/View/widgets/working_hours_section.dart';
-import 'package:medlink/Features/Review/Presentaion/Cubit/review_cubit.dart';
 
-class ProviderProfileScreen extends StatefulWidget {
+class ProviderProfileScreen extends StatelessWidget {
   final ProviderProfile profile;
 
   const ProviderProfileScreen({super.key, required this.profile});
-
-  @override
-  State<ProviderProfileScreen> createState() => _ProviderProfileScreenState();
-}
-
-class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
-  @override
-  void initState() {
-    super.initState();
-    context.read<ReviewCubit>().getReviews();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +46,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
             padding: EdgeInsets.all(16.w),
             children: [
               ProfileHeader(
-                profile: widget.profile,
+                profile: profile,
                 badges: RatingChips(state: state),
                 type: details?.type ?? '',
                 branchName: details?.branchName ?? '',
@@ -72,17 +60,16 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                   child: Text('Could not load all details. Retry'.tr),
                 ),
               if (details != null) AboutSection(details: details),
-
               LocationSection(
                 key: const ValueKey('location'),
-                address: widget.profile.address,
+                address: profile.address,
                 branchName: details?.branchName ?? '',
                 distanceInKm: state.distanceInKm,
                 footer: details == null
                     ? null
                     : WorkingHoursSummary(hours: details.workingHours),
               ),
-              if (details != null) ReviewsSection(),
+              if (details != null) ReviewsSection(details: details),
             ],
           );
         },
@@ -99,7 +86,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 final button = AuthButton(
                   onPressed: () async {
                     final cubit = context.read<ProviderDetailsCubit>();
-                    await context.push('/book', extra: widget.profile);
+                    await context.push('/book', extra: profile);
                     // The shown time may have just been booked.
                     if (!cubit.isClosed) await cubit.load();
                   },

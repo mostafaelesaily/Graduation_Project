@@ -1,6 +1,6 @@
 class ReviewEntity {
   final String reviewId;
-  final int rating;
+  final double rating;
   final String comment;
   final DateTime createdAt;
   final String providerId;

@@ -54,7 +54,7 @@ class ReviewCubit extends Cubit<ReviewState> {
 
   // ---------------- GET REVIEWS ----------------
 
-  Future<void> getReviews({int pageSize = 10, int pageNumber = 1}) async {
+  Future<void> getReviews({int pageSize = 10, int pageNumber = 0}) async {
     if (state.fetchStatus == ReviewsFetchStatus.loading) return;
 
     emit(
@@ -93,7 +93,7 @@ class ReviewCubit extends Cubit<ReviewState> {
 
     if (currentReviews == null ||
         state.fetchStatus == ReviewsFetchStatus.loading ||
-        currentReviews.pageNumber >= currentReviews.totalPages) {
+        currentReviews.pageNumber >= currentReviews.totalPages - 1) {
       return;
     }
 
