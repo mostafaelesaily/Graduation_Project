@@ -224,32 +224,52 @@ export default function ProviderDashboard() {
     }
   };
 
+  // Provider-side actions live under /Provider/bookings (the patient-side
+  // /Booking routes reject provider users with 404/403). Pending bookings
+  // are declined with reject; only confirmed ones can be cancelled.
+  const providerAction = (b) =>
+    b.status === BookingStatus.Pending
+      ? API.patch(`/Provider/bookings/${b.id}/reject`)
+      : API.patch(`/Provider/bookings/${b.id}/cancel`);
+
   const accept = (id) =>
     runAction(
-      () => API.patch(`/Booking/${id}/approve`),
+      () => API.patch(`/Provider/bookings/${id}/approve`),
       'Could not accept the booking'
     );
 
   const cancel = (id) => {
-    if (!window.confirm('Cancel this booking?')) return;
+    const booking = bookings.find((x) => x.id === id);
+
+    if (!booking) return;
+
+    if (
+      !window.confirm(
+        booking.status === BookingStatus.Pending
+          ? 'Reject this pending booking?'
+          : 'Cancel this booking?'
+      )
+    ) {
+      return;
+    }
 
     runAction(
-      () => API.patch(`/Booking/${id}/cancel`),
+      () => providerAction(booking),
       'Could not cancel the booking'
     );
   };
 
   const cancelSelected = () => {
-    const ids = bookings
-      .filter((b) => selected.includes(b.id) && cancellable(b))
-      .map((b) => b.id);
+    const targets = bookings.filter(
+      (b) => selected.includes(b.id) && cancellable(b)
+    );
 
-    if (ids.length === 0) return;
+    if (targets.length === 0) return;
 
-    if (!window.confirm(`Cancel ${ids.length} booking(s)?`)) return;
+    if (!window.confirm(`Cancel ${targets.length} booking(s)?`)) return;
 
     runAction(
-      () => API.patch('/Booking/cancel/bulk', ids),
+      () => Promise.all(targets.map((b) => providerAction(b))),
       'Could not cancel the selected bookings'
     );
   };
@@ -446,15 +466,51 @@ export default function ProviderDashboard() {
 
       <main className="mx-auto max-w-6xl px-6 py-8">
 
-        {/* Page heading */}
-        <div>
-          <h1 className="text-3xl font-extrabold text-[#0b2545]">
-            My Bookings
-          </h1>
+        {/* Page heading + actions */}
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-extrabold text-[#0b2545]">
+              My Bookings
+            </h1>
 
-          <p className="mt-1 text-sm text-slate-500">
-            Manage your appointments and upcoming schedule.
-          </p>
+            <p className="mt-1 text-sm text-slate-500">
+              Manage your appointments and upcoming schedule.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/provider/complete-bookings"
+              className="inline-flex items-center gap-2 rounded-full border border-blue-600 bg-white px-5 py-2.5 text-sm font-bold text-blue-600 transition hover:bg-blue-50"
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 10.5l4 4 8-9" />
+              </svg>
+              Complete Bookings
+            </Link>
+
+            <button
+              type="button"
+              onClick={
+                hasAvailability
+                  ? openEditAvailability
+                  : openSetAvailability
+              }
+              disabled={busy || loading}
+              className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+            >
+              Set Availability
+            </button>
+          </div>
         </div>
 
         {error && (

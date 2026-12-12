@@ -1,9 +1,13 @@
+// Values must match the backend's MedLink.Domain.Enums.BookingStatus
+// (Backend/MedLink_Backend/MedLink.Domain/Enums/BookingStatus.cs), which is
+// what the API serializes in GetBookingDto.status.
 export const BookingStatus = {
   Pending: 0,
   Confirmed: 1,
-  Completed: 2,
-  Cancelled: 3,
-  NoShow: 4,
+  Cancelled: 2,
+  Completed: 3,
+  Rejected: 4,
+  Expired: 5,
 };
 
 export function bookingStatusLabel(status) {
@@ -14,15 +18,18 @@ export function bookingStatusLabel(status) {
     case BookingStatus.Confirmed:
     case 'Confirmed':
       return 'Confirmed';
-    case BookingStatus.Completed:
-    case 'Completed':
-      return 'Completed';
     case BookingStatus.Cancelled:
     case 'Cancelled':
       return 'Cancelled';
-    case BookingStatus.NoShow:
-    case 'NoShow':
-      return 'No Show';
+    case BookingStatus.Completed:
+    case 'Completed':
+      return 'Completed';
+    case BookingStatus.Rejected:
+    case 'Rejected':
+      return 'Rejected';
+    case BookingStatus.Expired:
+    case 'Expired':
+      return 'Expired';
     default:
       return String(status ?? 'Unknown');
   }
